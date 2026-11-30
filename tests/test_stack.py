@@ -67,6 +67,19 @@ class StackTests(unittest.TestCase):
         (self.lib / "gone/__pycache__").mkdir()
         self.assertEqual(stack.check_tree(_data(), str(self.root)), [])
 
+    def test_a_package_folder_holding_only_bytecode_a_level_down_is_not_a_module(self) -> None:
+        (self.lib / "gone/gone/__pycache__").mkdir(parents=True)
+        (self.lib / "gone/gone/__pycache__/x.cpython-314.pyc").write_text("")
+        self.assertEqual(stack.check_tree(_data(), str(self.root)), [])
+
+    def test_a_row_whose_folder_holds_only_bytecode_is_gone(self) -> None:
+        data = _data()
+        data["entries"][0]["path"] = "lib/pkg"
+        (self.lib / "pkg/pkg/__pycache__").mkdir(parents=True)
+        (self.lib / "pkg/pkg/__pycache__/x.pyc").write_text("")
+        (self.lib / "thing.py").unlink()
+        self.assertIn("thing: one/lib/pkg is gone", stack.check_tree(data, str(self.root)))
+
     def test_a_type_stub_beside_its_module_is_that_module(self) -> None:
         (self.lib / "thing.pyi").write_text("")
         (self.lib / "skip.pyi").write_text("")

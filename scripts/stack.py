@@ -118,6 +118,23 @@ def page_with_block(content, block):
     return head + block + tail
 
 
+def holds_something(path):
+    """True when a file or folder is real: a file, or a folder with a file
+    somewhere under it that isn't hidden and isn't in a ``__pycache__``.
+
+    A removed package leaves its ``__pycache__`` behind, sometimes a level
+    down (``hmilink/hmilink/__pycache__``), and git ignores it, so that
+    folder is not live.
+    """
+    if not os.path.isdir(path):
+        return os.path.exists(path)
+    for here, folders, files in os.walk(path):
+        folders[:] = [n for n in folders if n != '__pycache__' and not n.startswith('.')]
+        if any(not n.startswith('.') and not n.endswith('.pyc') for n in files):
+            return True
+    return False
+
+
 def scan_tree(root, rule):
     """What a scan rule finds: files and folders that hold something."""
     repo_dir = checkout(root, rule['repo'])
@@ -139,10 +156,8 @@ def scan_tree(root, rule):
         if ext == '.pyi' and (os.path.exists(os.path.join(full, stem + '.py'))
                               or os.path.isdir(os.path.join(full, stem))):
             continue
-        # A folder with only hidden files is what a removed package leaves.
-        if os.path.isdir(path) and not any(
-            not n.startswith('.') and n != '__pycache__' for n in os.listdir(path)
-        ):
+        # A folder with only hidden files or bytecode is what a removed package leaves.
+        if os.path.isdir(path) and not holds_something(path):
             continue
         found.append(f'{folder}/{name}')
     return found
@@ -167,7 +182,7 @@ def check_tree(stack, root):
                 problems.append(f'{name}: unknown way to get it, {item}')
         repo_dir = checkout(root, entry['repo'])
         if os.path.isdir(repo_dir):
-            if not os.path.exists(os.path.join(repo_dir, entry['path'])):
+            if not holds_something(os.path.join(repo_dir, entry['path'])):
                 problems.append(f'{name}: {entry["repo"]}/{entry["path"]} is gone')
             listed.add(f'{entry["repo"]}:{entry["path"]}')
         guide = entry.get('guide')
@@ -175,7 +190,7 @@ def check_tree(stack, root):
             repo, _, path = guide.rpartition(':')
             repo = repo or entry['repo']
             guide_dir = checkout(root, repo)
-            if os.path.isdir(guide_dir) and not os.path.exists(os.path.join(guide_dir, path)):
+            if os.path.isdir(guide_dir) and not holds_something(os.path.join(guide_dir, path)):
                 problems.append(f'{name}: guide {repo}/{path} is gone')
 
     for rule in stack['scan']:
