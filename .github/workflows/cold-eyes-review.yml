@@ -1,7 +1,6 @@
 # Phase 7 standing review: quarterly, open an issue with a rotating
-# sample of repositories and the scenario checklist. A human (or the
-# agent fleet, driven by one) performs the review; the issue is the file
-# of record.
+# sample of repositories and the scenario checklist. A maintainer
+# performs the review; the issue is the file of record.
 name: Quarterly cold-eyes review
 
 on:
