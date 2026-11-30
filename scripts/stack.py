@@ -220,6 +220,10 @@ def check_index(stack, root, index):
     boards = set()
     for _, folders, _ in os.walk(os.path.join(omnipython, 'board_configs')):
         boards.update(folders)
+    # A CircuitPython config's package is named cp-<its folder>.
+    for here, _, files in os.walk(os.path.join(omnipython, 'board_configs', 'cp')):
+        if 'package.json' in files:
+            boards.add('cp-' + os.path.basename(here))
     with open(os.path.join(omnipython, 'mip-split.toml'), 'rb') as f:
         built = set(tomllib.load(f))
     # A package folded into omnipython stays in the index until the next

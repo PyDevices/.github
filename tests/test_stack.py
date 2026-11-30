@@ -108,6 +108,13 @@ class StackTests(unittest.TestCase):
             "stray: in the mip index with no row in data/stack.json",
         ])
 
+    def test_a_circuitpython_board_config_is_named_cp_and_its_folder(self) -> None:
+        folder = self.root / "omnipython/board_configs/cp/busdisplay/spi/funhouse"
+        folder.mkdir(parents=True)
+        (folder / "package.json").write_text("{}")
+        index = {"packages": [{"name": "gt911"}, {"name": "desktop"}, {"name": "thing"}, {"name": "cp-funhouse"}]}
+        self.assertEqual(stack.check_index(_data(), str(self.root), index), [])
+
     def test_a_package_folded_into_omnipython_may_linger_until_the_next_publish(self) -> None:
         data = _data()
         data["entries"] += [
