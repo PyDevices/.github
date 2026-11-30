@@ -43,6 +43,7 @@
     {"repo": "audioinstruments", "glob": "lib/*"},
     {"repo": "audioeffects", "glob": "lib/*"},
     {"repo": "pygraphics", "glob": "lib/*"},
+    {"repo": "mpvst", "glob": "usermods/*"},
     {"repo": "omnipython-lvgl", "glob": "python/*.py"}
   ],
   "not_listed": {
@@ -162,6 +163,8 @@
     {"name": "btclassic", "group": "sound", "does": "Make a classic ESP32 a Bluetooth speaker and hands-free unit: play from a phone or computer with its track, cover and controls, and take the phone's calls.", "repo": "omnipython-builds", "path": "modules/btclassic", "get": ["firmware"], "runs": "MP on classic ESP32 and the ESP32-S31"},
     {"name": "picotts", "group": "sound", "does": "Make a board with PSRAM speak, with no network and no computer.", "repo": "omnipython-builds", "path": "modules/picotts", "get": ["firmware"], "runs": "MP"},
     {"name": "mpvst", "group": "sound", "does": "Run Python instruments and effects in your DAW as a VST3 plug-in.", "repo": "mpvst", "path": "README.md", "get": ["download"], "runs": "Desktop DAW"},
+    {"name": "vstaudio", "group": "sound", "does": "Receive the DAW's notes and automation in a plug-in's Python script, and hand back the audio it makes.", "repo": "mpvst", "path": "usermods/vstaudio", "guide": "docs/reference/script-api.md", "get": ["clone"], "runs": "Windows MP, in a VST3 plug-in"},
+    {"name": "vstui", "group": "sound", "does": "Draw a plug-in's editor window from MicroPython through a shared framebuffer, with the mouse and keys coming back.", "repo": "mpvst", "path": "usermods/vstui", "guide": "docs/reference/ipc-protocol.md", "get": ["clone"], "runs": "Windows MP, in a VST3 plug-in"},
 
     {"name": "midiports", "group": "midi", "does": "Connect `adafruit_midi` to USB, UART, Bluetooth LE, Web MIDI or a computer's own MIDI ports.", "repo": "omnipython", "path": "packages/midiports", "get": ["mip:midiports", "pip:omnipython-desktop"], "runs": "MP, Desktop, Web"},
     {"name": "soundmodule", "group": "midi", "does": "Play MIDI through a sound engine, headless from a port or through files.", "repo": "apps", "path": "lib/soundmodule", "guide": "docs/guides/play-the-sound-module.md", "get": ["mip:soundmodule", "pip:omnipython-applibs"], "runs": "MP, Desktop"},
@@ -262,6 +265,7 @@
     {"name": "Eye Camera", "group": "apps", "does": "Take photos and H.264 video with sound, keep an album and spot people and faces, as the ESP32-P4X-EYE's own camera app does.", "repo": "apps", "path": "apps/eyecam", "get": ["appmip", "mip:app-eyecam", "clone"], "runs": "MP on ESP32-P4, Desktop"},
     {"name": "midiEngine", "group": "apps", "does": "Play General MIDI from a SoundFont and a USB or Bluetooth MIDI keyboard.", "repo": "apps", "path": "apps/midiengine", "get": ["appmip", "mip:app-midiengine", "clone"], "runs": "ESP32-P4 touch board"},
     {"name": "Backline", "group": "apps", "does": "Play drums from a footswitch: songs with intros, fills and outros on drum machines, SoundFont drums or your own samples.", "repo": "apps", "path": "apps/backline", "get": ["appmip", "mip:app-backline", "clone"], "runs": "Desktop (MicroPython, CPython)"},
+    {"name": "Backline in a web page", "group": "apps", "does": "Run Backline's drum machine in a browser tab, as the box itself or as the desk for a board, with Web Bluetooth and WebSerial.", "repo": "apps", "path": "programs/backline-web", "get": ["clone"], "runs": "Web"},
     {"name": "Stompbox", "group": "apps", "does": "Play a guitar or WAV clip through an Airwindows effect, with its knobs on screen.", "repo": "apps", "path": "apps/stompbox", "get": ["appmip", "mip:app-stompbox", "clone"], "runs": "ESP32-P4 touch board, with `audioairwindows`"},
     {"name": "MP3 player", "group": "apps", "does": "Play the songs on an SD card, with a spectrum.", "repo": "apps", "path": "apps/mp3", "get": ["appmip", "mip:app-mp3", "clone"], "runs": "ESP32-P4 touch board"},
     {"name": "Sound card", "group": "apps", "does": "Make the board a USB speaker for a computer, with a spectrum of what plays.", "repo": "apps", "path": "apps/card", "get": ["appmip", "mip:app-card", "clone"], "runs": "ESP32-P4 touch board"},
