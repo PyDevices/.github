@@ -10,7 +10,8 @@ The release chain's moving parts, as tables. How they fit together is in
 | `omnipython` | `omnipython` (all of `lib/`) and `omnipython-desktop` | `omnipython` |
 | `pygraphics` | `omnipython-pygraphics`: Linux, Windows, Android and WASM wheels | pure-Python `pygraphics` |
 | `audiodsp` | `omnipython-audiodsp`: Linux, Windows, macOS, Android and WASM wheels | nothing; the native modules are firmware, built from the usermod source |
-| `audiocomponents` | `omnipython-audioinstruments` and `omnipython-audioeffects`, pure Python, from one repository | `audioinstruments` and `audioeffects` |
+| `audioinstruments` | `omnipython-audioinstruments`, pure Python | `audioinstruments` |
+| `audioeffects` | `omnipython-audioeffects`, pure Python | `audioeffects` |
 | `omnipython-lvgl` | `omnipython-lvgl`: Linux, Windows, Android and WASM wheels | nothing |
 | `mcuctl` | `mcuctl` wheel and sdist | nothing |
 
