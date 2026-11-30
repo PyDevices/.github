@@ -40,8 +40,8 @@ workflows that need this repository's scripts check it out at
 
 ## Releasing
 
-Six repositories release through the reusable chain. Five of them
-(`omnipython`, `pygraphics`, `audiodsp`, `audiocomponents` and `mcuctl`) carry a
+Seven repositories release through the reusable chain. Six of them
+(`omnipython`, `pygraphics`, `audiodsp`, `audioinstruments`, `audioeffects` and `mcuctl`) carry a
 `prepare-release.yml`, `tag-release.yml` and `publish-release-packages.yml`
 trio. The first two are one-job callers; `publish-release-packages.yml` supplies
 what differs, the build kind, the distribution name and the MIP profile:
@@ -51,7 +51,8 @@ what differs, the build kind, the distribution name and the MIP profile:
 | `omnipython` | `omnipython-multi` | `omnipython` (and `omnipython-desktop`) | `omnipython` |
 | `pygraphics` | `native-and-wasm` | `omnipython-pygraphics` | `pygraphics` |
 | `audiodsp` | `native-and-wasm` | `omnipython-audiodsp` | none |
-| `audiocomponents` | `pure-python`, twice | `omnipython-audioinstruments`, `omnipython-audioeffects` | `audioinstruments,audioeffects` |
+| `audioinstruments` | `pure-python` | `omnipython-audioinstruments` | `audioinstruments` |
+| `audioeffects` | `pure-python` | `omnipython-audioeffects` | `audioeffects` |
 | `mcuctl` | `pure-python` | `mcuctl` | none |
 | `omnipython-lvgl` | `native-and-wasm` | `omnipython-lvgl` | none |
 
@@ -63,8 +64,8 @@ triggers only on `workflow_dispatch`, with an optional `version` input.
 (below).
 
 `audiodsp` runs a `parity` job (the `tests/parity/verify_*.py` gates and every
-DSP probe) before its publish job. `audiocomponents` runs the same kind of
-gates before its two.
+DSP probe) before its publish job. `audioeffects` runs its `tests.yml` as
+a gate before its publish job.
 
 Releases that don't use the trio:
 
@@ -97,7 +98,8 @@ Releases that don't use the trio:
 | `omnipython` | `tests.yml`; `palettes.yml` and `pdwidgets.yml` for those folders; `appkit.yml`; `validate-pyscript-filesystem-toml.yml` |
 | `pygraphics` | `tests.yml` (pure Python, then the native extension with `PYGRAPHICS_TEST_NATIVE=1`); `validate-pyscript-filesystem-toml.yml` |
 | `audiodsp` | `test-cpython.yml`, `clean-build.yml`, `lint.yml`, `android-wheels.yml`; the parity gates also rerun at release time |
-| `audiocomponents` | `tests.yml`, `lint.yml` |
+| `audioinstruments` | `ci.yml` |
+| `audioeffects` | `tests.yml`, `lint.yml` |
 | `omnipython-lvgl` | `generator-checks.yml`, `linux-integration.yml`, `font-drift.yml` |
 | `gallery` | `manifests.yml` (install-manifest freshness) |
 | `.github` (this repository) | `checks.yml` |

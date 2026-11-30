@@ -50,10 +50,7 @@ workflow and supply only what differs.
 
 Some repositories wrap the chain in more jobs. `audiodsp` runs parity gates
 and a credentials check first, and an `expected-wheel-count` that has to follow
-`requires-python` by hand. `audiocomponents` runs its own gates against the
-core it pins, then two `pure-python` builds from `lib/audioinstruments` and
-`lib/audioeffects`; both MIP entries ride on the first job's comma-separated
-`mip-profile`, since both come from one tag.
+`requires-python` by hand. `audioeffects` runs its tests as a gate before its `pure-python` build.
 
 Changing a reusable workflow's contract is an automation rollout, not a
 package release. Validate it on its own, cut a new publishing tag, move the
