@@ -69,12 +69,12 @@
   "assets": "success",
   "distribution": "omnipython-audioinstruments",
   "mip": "success",
-  "prerelease": false,
-  "pypi": "success",
+  "prerelease": true,
+  "pypi": "pending",
   "repo": "audioinstruments",
-  "run_url": "https://github.com/PyDevices/audioinstruments/actions/runs/45848991808",
-  "updated": "2026-11-26 15:40 UTC",
-  "version": "0.5.3"
+  "run_url": "https://github.com/PyDevices/audioinstruments/actions/runs/46344380854",
+  "updated": "2026-11-30 03:06 UTC",
+  "version": "0.5.4.dev0"
  },
  "omnipython-iconkit": {
   "assets": "success",
