@@ -58,6 +58,8 @@
     "omnipython-builds:modules/iconkit": "a firmware recipe for a package listed on its own",
     "omnipython-builds:modules/icons": "a firmware recipe for a package listed on its own",
     "omnipython-builds:modules/library.py": "a firmware recipe",
+    "omnipython-builds:modules/library_modules.py": "a firmware recipe",
+    "omnipython-builds:modules/left_out.py": "a firmware recipe",
     "omnipython-builds:modules/manifest.py": "a firmware recipe",
     "omnipython-builds:modules/firmware_info.py": "read through omip.versions()",
     "omnipython-builds:modules/micropython-lib": "a firmware recipe",
