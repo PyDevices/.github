@@ -17,9 +17,9 @@
   "prerelease": true,
   "pypi": "success",
   "repo": "omnipython",
-  "run_url": "https://github.com/PyDevices/omnipython/actions/runs/46563047763",
-  "updated": "2026-12-01 02:43 UTC",
-  "version": "0.8.2.dev7"
+  "run_url": "https://github.com/PyDevices/omnipython/actions/runs/46600528199",
+  "updated": "2026-12-01 07:44 UTC",
+  "version": "0.8.2.dev8"
  },
  "omnipython-airwindows": {
   "assets": "success",
@@ -39,9 +39,9 @@
   "prerelease": true,
   "pypi": "success",
   "repo": "apps",
-  "run_url": "https://github.com/PyDevices/apps/actions/runs/46563535181",
-  "updated": "2026-12-01 02:47 UTC",
-  "version": "0.1.4.dev5"
+  "run_url": "https://github.com/PyDevices/apps/actions/runs/46600536681",
+  "updated": "2026-12-01 07:44 UTC",
+  "version": "0.1.4.dev6"
  },
  "omnipython-audiodsp": {
   "assets": "success",
