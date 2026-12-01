@@ -25,7 +25,6 @@
     "download": "download",
     "open": "open in a browser",
     "template": "GitHub template",
-  "gitpip": "`pip` from GitHub",
   "bundlemip": "`omip` for every app",
   "githubomip": "`omip` from GitHub"
   },
@@ -256,7 +255,7 @@
 
     {"name": "All-apps page", "group": "apps", "does": "Open Home and every app in a browser tab with nothing to install, on MicroPython, or on CPython with Pyodide at /pyodide/.", "repo": "omnipython-builds", "path": "docs/guides/build-the-all-apps-page.md", "web": "https://apps.omnipython.org/", "get": ["open"], "runs": "Web"},
     {"name": "Gallery", "group": "apps", "does": "Try a piano, a spectrum analyzer, games, dashboards, a TV remote and more, on any host.", "repo": "gallery", "path": "README.md", "web": "https://gallery.omnipython.org/", "get": ["open"], "runs": "MP, CP, Desktop, Web, Android"},
-    {"name": "omnipython-apps", "group": "apps", "does": "Install every app at once, on a board or a desktop, from GitHub with no release to wait for.", "repo": "apps", "path": "apps", "guide": "apps:docs/guides/install-an-app.md", "get": ["mip:apps", "bundlemip", "gitpip", "clone"], "runs": "MP, Desktop"},
+    {"name": "omnipython-apps", "group": "apps", "does": "Install every app at once, on a board or a desktop, from a release or the main branch.", "repo": "apps", "path": "apps", "guide": "apps:docs/get-started/install.md", "get": ["mip:apps", "pip:omnipython-apps", "bundlemip", "clone"], "runs": "MP, Desktop"},
     {"name": "Synth Station", "group": "apps", "does": "Pick an instrument and play it from a MIDI keyboard, with a front panel for its knobs and patches.", "repo": "apps", "path": "apps/synthstation", "get": ["appmip", "mip:app-synthstation", "clone"], "runs": "MP, Desktop, Web"},
     {"name": "FM Synth", "group": "apps", "does": "Play a six-operator FM synthesizer from a MIDI keyboard, with every parameter of a voice on screen and banks in the classic bulk-dump format.", "repo": "apps", "path": "apps/fmsynth", "get": ["appmip", "mip:app-fmsynth", "clone"], "runs": "MP, Desktop"},
     {"name": "Chess", "group": "apps", "does": "Play chess on a touch screen against an engine at five levels, or against a friend's board or computer on the same network.", "repo": "apps", "path": "apps/chess", "get": ["appmip", "mip:app-chess", "clone"], "runs": "MP with a touch screen and svgio, Desktop"},
