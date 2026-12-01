@@ -26,7 +26,8 @@
     "open": "open in a browser",
     "template": "GitHub template",
   "gitpip": "`pip` from GitHub",
-  "bundlemip": "`omip` for every app"
+  "bundlemip": "`omip` for every app",
+  "githubomip": "`omip` from GitHub"
   },
   "scan": [
     {"repo": "omnipython", "glob": "lib/*"},
@@ -89,6 +90,7 @@
     {"name": "PyDevices Workbench", "group": "firmware", "does": "Edit and run MicroPython in a browser, in a built-in simulator or on a real board over USB, Bluetooth or WebREPL.", "repo": "workbench", "path": "README.md", "web": "https://workbench.pydevices.com/", "get": ["open"], "runs": "Web"},
     {"name": "Board configs", "group": "firmware", "does": "Describe one board's display, touch, audio and pins, so a program runs on it unchanged. There is one per board.", "repo": "omnipython", "path": "board_configs", "guide": "docs/boards/board-configs.md", "get": ["boardmip"], "runs": "MP, CP, Desktop"},
     {"name": "omip", "group": "firmware", "does": "Install a package on a board in one line, with what it needs from micropython-lib, or Adafruit's libraries on CircuitPython, after getting the board online if it isn't.", "repo": "omnipython", "path": "lib/omip.py", "guide": "docs/guides/bring-up-a-board.md", "get": ["mip:omnipython", "pip:omnipython", "firmware"], "runs": "MP, CP, Desktop, Web"},
+    {"name": "omnipython-stock", "group": "firmware", "does": "Install the libraries that run on stock MicroPython or CircuitPython firmware in one line, at their newest.", "repo": "omnipython", "path": "packages/omnipython-stock", "get": ["githubomip"], "runs": "MP, CP"},
     {"name": "boarddev", "group": "firmware", "does": "Bring up a board's extra devices, such as its camera or sensors, only when you ask for them.", "repo": "omnipython", "path": "lib/boarddev.py", "guide": "docs/boards/board-contract.md", "get": ["mip:omnipython", "pip:omnipython", "firmware"], "runs": "MP, CP, Desktop, Web, Android"},
 
     {"name": "displaydev", "group": "display", "does": "Drive any display with one API, from an SPI panel on a board to a window on a desktop.", "repo": "omnipython", "path": "lib/displaydev", "guide": "docs/guides/displays.md", "get": ["mip:omnipython", "pip:omnipython", "firmware"], "runs": "MP, CP, Desktop, Web, Android"},
