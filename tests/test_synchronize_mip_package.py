@@ -125,21 +125,6 @@ class LockfileRepositoryTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertTrue((mip / "micropython" / "audioeffects" / "manifest.py").is_file())
 
-    def test_a_folder_package_comes_from_its_folder_at_its_own_tag(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            source = root / "source"
-            mip = root / "mip"
-            package = source / "packages" / "iconkit" / "lib" / "iconkit"
-            package.mkdir(parents=True)
-            (package / "__init__.py").write_text("# iconkit\n", encoding="utf-8")
-            write_lockfile(mip, {"iconkit": "PyDevices/omnipython"})
-            result = run_sync(source, mip, source_name="PyDevices/omnipython", profile="iconkit")
-            self.assertEqual(result.returncode, 0, result.stderr)
-            manifest = (mip / "micropython" / "iconkit" / "manifest.py").read_text(encoding="utf-8")
-            self.assertIn('package("iconkit")', manifest)
-            self.assertTrue((mip / "micropython" / "iconkit" / "iconkit" / "__init__.py").is_file())
-
     def test_the_workflow_takes_the_version_from_either_kind_of_tag(self) -> None:
         text = SYNC_WORKFLOW.read_text(encoding="utf-8")
         self.assertIn('version="${version##*-v}"', text)
@@ -667,22 +652,22 @@ class SeveralPackagesTests(unittest.TestCase):
     def test_it_requires_what_its_members_need_from_outside(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             source, mip = Path(tmp) / "src", Path(tmp) / "mip"
-            write_member(source, "appkit", manifest='require("iconkit")\n')
+            write_member(source, "appkit", manifest='require("icons")\n')
             write_member(
                 source, "deskkit",
                 manifest='options.defaults(requires=False)\nif options.requires:\n    require("appkit")\n'
-                '    require("requests", library="x")\n    require("iconkit")\npackage("deskkit", base_path="..")\n',
+                '    require("requests", library="x")\n    require("icons")\npackage("deskkit", base_path="..")\n',
             )
             result = self.run_sync(source, mip)
             self.assertEqual(result.returncode, 0, result.stderr)
             manifest = (mip / "micropython" / "applibs" / "manifest.py").read_text(encoding="utf-8")
-            self.assertIn('require("iconkit")\nrequire("requests")\npackage("appkit")\npackage("deskkit")', manifest)
+            self.assertIn('require("icons")\nrequire("requests")\npackage("appkit")\npackage("deskkit")', manifest)
             self.assertNotIn('require("appkit")', manifest)
 
     def test_a_require_that_names_no_string_fails(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             source, mip = Path(tmp) / "src", Path(tmp) / "mip"
-            write_member(source, "appkit", manifest='name = "iconkit"\nrequire(name)\n')
+            write_member(source, "appkit", manifest='name = "icons"\nrequire(name)\n')
             result = self.run_sync(source, mip)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("string literal", result.stderr)

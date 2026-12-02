@@ -103,7 +103,7 @@
   "cards_only": true,
   "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8.3 6.5l.9-1.9q.5-1.1 1.6-1.1h2.4q1.1 0 1.6 1.1l.9 1.9\"/><rect x=\"2.5\" y=\"6.5\" width=\"19\" height=\"13.5\" rx=\"4.5\"/><circle cx=\"12\" cy=\"13.2\" r=\"3.4\" stroke=\"var(--accent, currentColor)\"/></svg>"
  },
- "iconkit": {
+ "icons": {
   "glyph": "icons",
   "means": "a small sheet of icons",
   "cards_only": true,
