@@ -37,7 +37,7 @@
   "distribution": "omnipython-applibs",
   "mip": "success",
   "prerelease": false,
-  "pypi": "pending",
+  "pypi": "success",
   "repo": "apps",
   "run_url": "https://github.com/PyDevices/apps/actions/runs/46852982798",
   "updated": "2026-12-02 09:39 UTC",
