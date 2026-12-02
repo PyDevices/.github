@@ -169,7 +169,7 @@
     {"name": "vstaudio", "group": "sound", "does": "Receive the DAW's notes and automation in a plug-in's Python script, and hand back the audio it makes.", "repo": "mpvst", "path": "usermods/vstaudio", "guide": "docs/reference/script-api.md", "get": ["clone"], "runs": "Windows MP, in a VST3 plug-in"},
     {"name": "vstui", "group": "sound", "does": "Draw a plug-in's editor window from MicroPython through a shared framebuffer, with the mouse and keys coming back.", "repo": "mpvst", "path": "usermods/vstui", "guide": "docs/reference/ipc-protocol.md", "get": ["clone"], "runs": "Windows MP, in a VST3 plug-in"},
 
-    {"name": "midiports", "group": "midi", "does": "Connect `adafruit_midi` to USB, UART, Bluetooth LE, Web MIDI or a computer's own MIDI ports.", "repo": "omnipython", "path": "packages/midiports", "get": ["mip:midiports", "pip:omnipython-desktop"], "runs": "MP, Desktop, Web"},
+    {"name": "midiports", "group": "midi", "does": "Connect `adafruit_midi` to USB, UART, Bluetooth LE, Web MIDI or a computer's own MIDI ports.", "repo": "omnipython", "path": "packages/midiports", "get": ["mip:midiports", "pip:omnipython-desktop"], "runs": "MP, CP, Desktop, Web"},
     {"name": "soundmodule", "group": "midi", "does": "Play MIDI through a sound engine, headless from a port or through files.", "repo": "apps", "path": "lib/soundmodule", "guide": "docs/guides/play-the-sound-module.md", "get": ["mip:soundmodule", "pip:omnipython-applibs"], "runs": "MP, CP, Desktop, Web"},
     {"name": "songmodel", "group": "midi", "does": "Edit a groovebox's song as plain data, and carry it to a front panel.", "repo": "apps", "path": "lib/songmodel", "get": ["mip:songmodel", "pip:omnipython-applibs"], "runs": "MP, CP, Desktop, Web"},
 
