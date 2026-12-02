@@ -177,7 +177,7 @@ name = "{name}"
 version = "{version}"
 description = "{description}"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = "MIT"
 authors = [{{ name = "Brad Barnett" }}]
 dependencies = [
