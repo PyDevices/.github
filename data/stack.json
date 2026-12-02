@@ -85,6 +85,9 @@
     ".github": "our plumbing, so readers are never sent there",
     "apps.omnipython.org": "publishes the all-apps page; the apps it runs have their own rows"
   },
+  "retired": {
+    "iconkit": "retired for icons and ttfio, still in the index until an omnipython release without it is published"
+  },
   "entries": [
     {"name": "OmniPython firmware", "group": "firmware", "does": "Build MicroPython-compatible and CircuitPython-compatible firmware with the C modules below compiled in, for boards, desktops and the browser.", "repo": "omnipython-builds", "path": "README.md", "get": ["clone"], "runs": "Boards, Desktop, Web"},
     {"name": "mcuctl", "group": "firmware", "does": "Move files, run code, open the REPL, install packages and flash firmware, from VS Code, a browser tab or a terminal.", "repo": "mcuctl", "path": "README.md", "get": ["pip:mcuctl"], "runs": "Desktop, Web"},
