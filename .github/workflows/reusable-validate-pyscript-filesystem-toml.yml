@@ -15,7 +15,7 @@ on:
         default: ""
         type: string
       publishing-tools-ref:
-        default: publishing-v31
+        default: publishing-v32
         type: string
 
 permissions:
