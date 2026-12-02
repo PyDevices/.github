@@ -107,3 +107,5 @@ older tools ref overwrites what a publication wrote.
   be retried against the contract it was built with.
 - **`publishing-v31`** stops uploading to TestPyPI: PyPI is the only package
   index, and the Release Health page drops that column.
+- **`publishing-v32`** builds omnipython and omnipython-desktop with
+  `requires-python >=3.10`, the oldest Python they import on.
