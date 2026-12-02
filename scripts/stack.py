@@ -232,11 +232,18 @@ def check_index(stack, root, index):
         entry['name'] for entry in stack['entries']
         if entry['repo'] == 'omnipython' and 'mip:omnipython' in entry['get']
     }
+    # A retired package stays in the index until the release that drops it is
+    # published; its entry in "retired" goes once the index no longer has it.
+    retired = stack.get('retired', {})
     for name in sorted(published - claimed - drivers - boards):
         if name.replace('-', '_') in folded and name not in built:
             print(f'{name}: folded into omnipython, still in the index until its next publish')
+        elif name in retired:
+            print(f'{name}: {retired[name]}')
         else:
             problems.append(f'{name}: in the mip index with no row in data/stack.json')
+    problems += [f'{name}: retired and gone from the index; remove it from "retired" in data/stack.json'
+                 for name in sorted(set(retired) - published)]
     return problems
 
 
