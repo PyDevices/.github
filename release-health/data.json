@@ -48,10 +48,10 @@
   "distribution": "omnipython-audiodsp",
   "mip": "skipped",
   "prerelease": true,
-  "pypi": "pending",
+  "pypi": "success",
   "repo": "audiodsp",
   "run_url": "https://github.com/PyDevices/audiodsp/actions/runs/46787570459",
-  "updated": "2026-12-02 01:36 UTC",
+  "updated": "2026-12-02 01:38 UTC",
   "version": "0.6.18.dev3"
  },
  "omnipython-audioeffects": {
