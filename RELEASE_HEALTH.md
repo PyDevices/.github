@@ -6,7 +6,7 @@ Latest publish run per distribution, reported by the publishing workflow's repor
 |---|---|---|---|---|---|
 | [mcuctl](https://github.com/PyDevices/mcuctl/actions/runs/46845787609) | 0.2.2 | OK | -- | OK | 2026-12-02 08:56 UTC |
 | [omnipython](https://github.com/PyDevices/omnipython/actions/runs/46803358778) | 0.8.2.dev15 (pre) | OK | OK | OK | 2026-12-02 03:38 UTC |
-| [omnipython-airwindows](https://github.com/PyDevices/airwindows/actions/runs/46848447126) | 0.1.1 | OK | -- | pending | 2026-12-02 09:37 UTC |
+| [omnipython-airwindows](https://github.com/PyDevices/airwindows/actions/runs/46848447126) | 0.1.1 | OK | -- | OK | 2026-12-02 09:38 UTC |
 | [omnipython-applibs](https://github.com/PyDevices/apps/actions/runs/46801975595) | 0.1.4.dev12 (pre) | OK | OK | OK | 2026-12-02 03:23 UTC |
 | [omnipython-audiodsp](https://github.com/PyDevices/audiodsp/actions/runs/46844584094) | 0.6.18 | OK | -- | OK | 2026-12-02 08:56 UTC |
 | [omnipython-audioeffects](https://github.com/PyDevices/audioeffects/actions/runs/46848186990) | 0.5.3 | OK | OK | OK | 2026-12-02 09:35 UTC |

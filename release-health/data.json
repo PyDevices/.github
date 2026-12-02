@@ -26,10 +26,10 @@
   "distribution": "omnipython-airwindows",
   "mip": "skipped",
   "prerelease": false,
-  "pypi": "pending",
+  "pypi": "success",
   "repo": "airwindows",
   "run_url": "https://github.com/PyDevices/airwindows/actions/runs/46848447126",
-  "updated": "2026-12-02 09:37 UTC",
+  "updated": "2026-12-02 09:38 UTC",
   "version": "0.1.1"
  },
  "omnipython-applibs": {
