@@ -254,7 +254,7 @@
     {"name": "jupyter.py", "group": "hosts", "does": "Run a script in Jupyter.", "repo": "omnipython", "path": "bin/jupyter.py", "guide": "docs/guides/run-in-jupyter.md", "get": ["clone"], "runs": "Desktop"},
     {"name": "android.py", "group": "hosts", "does": "Run a script on an Android phone, tablet or TV with one command.", "repo": "omnipython", "path": "bin/android.py", "guide": "docs/guides/run-on-android.md", "get": ["clone"], "runs": "Android"},
     {"name": "android-runner", "group": "hosts", "does": "Build the Runner app that `android.py` installs. You rarely need this yourself.", "repo": "android-runner", "path": "README.md", "get": ["download"], "runs": "Android"},
-    {"name": "android-template", "group": "hosts", "does": "Start your own Android app and build it into an APK.", "repo": "android-template", "path": "README.md", "get": ["template"], "runs": "Android"},
+    {"name": "android-template", "group": "hosts", "does": "Install OmniPython Apps on an Android phone from one APK that keeps itself current, or start your own Android app from it.", "repo": "android-template", "path": "README.md", "get": ["download", "template"], "runs": "Android"},
     {"name": "pyscript-template", "group": "hosts", "does": "Start an installable browser app that works offline.", "repo": "pyscript-template", "path": "README.md", "get": ["template"], "runs": "Web"},
 
     {"name": "All-apps page", "group": "apps", "does": "Open Home and every app in a browser tab with nothing to install, on MicroPython, or on CPython with Pyodide at /pyodide/.", "repo": "omnipython-builds", "path": "docs/guides/build-the-all-apps-page.md", "web": "https://apps.omnipython.org/", "get": ["open"], "runs": "Web"},
