@@ -70,7 +70,7 @@
   "distribution": "omnipython-audioinstruments",
   "mip": "success",
   "prerelease": false,
-  "pypi": "pending",
+  "pypi": "success",
   "repo": "audioinstruments",
   "run_url": "https://github.com/PyDevices/audioinstruments/actions/runs/47280972018",
   "updated": "2026-12-04 06:36 UTC",
