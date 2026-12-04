@@ -14,12 +14,12 @@
   "assets": "success",
   "distribution": "omnipython",
   "mip": "success",
-  "prerelease": true,
-  "pypi": "success",
+  "prerelease": false,
+  "pypi": "pending",
   "repo": "omnipython",
-  "run_url": "https://github.com/PyDevices/omnipython/actions/runs/47149610307",
-  "updated": "2026-12-03 16:23 UTC",
-  "version": "0.8.3.dev5"
+  "run_url": "https://github.com/PyDevices/omnipython/actions/runs/47288204809",
+  "updated": "2026-12-04 07:19 UTC",
+  "version": "0.9.0"
  },
  "omnipython-airwindows": {
   "assets": "success",
