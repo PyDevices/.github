@@ -31,15 +31,15 @@
       "android-runner": "Exists solely to enable omnipython/bin/android.py. The APK is documented in omnipython; the runner publishes no site."
     },
     "moved": {
-      "displayif": "now [`modules/displayif`](https://github.com/PyDevices/omnipython-builds/tree/main/modules/displayif) in omnipython-builds. The old repository is archived.",
-      "audiocomponents": "split into [`audioinstruments`](https://github.com/PyDevices/audioinstruments) and [`audioeffects`](https://github.com/PyDevices/audioeffects). The old repository is archived.",
-      "audioif": "now [`modules/audioif`](https://github.com/PyDevices/omnipython-builds/tree/main/modules/audioif) in omnipython-builds. The old repository is archived.",
-      "cameraif": "now [`modules/cameraif`](https://github.com/PyDevices/omnipython-builds/tree/main/modules/cameraif) in omnipython-builds. The old repository is archived.",
-      "usbif": "the C module is now [`modules/usbhost`](https://github.com/PyDevices/omnipython-builds/tree/main/modules/usbhost) in omnipython-builds; the Python USB packages are in [omnipython](https://github.com/PyDevices/omnipython/blob/main/docs/guides/usb.md). The old repository is archived.",
-      "lvgl-bindings": "now [`binding`](https://github.com/PyDevices/omnipython-lvgl/tree/main/binding) in omnipython-lvgl. The old repository is archived.",
-      "lvgl-micropython": "now [`ports/micropython`](https://github.com/PyDevices/omnipython-lvgl/tree/main/ports/micropython) in omnipython-lvgl. The old repository is archived.",
-      "lvgl-python": "now [`ports/cpython`](https://github.com/PyDevices/omnipython-lvgl/tree/main/ports/cpython) in omnipython-lvgl. The old repository is archived.",
-      "lvgl-circuitpython": "now [`ports/circuitpython`](https://github.com/PyDevices/omnipython-lvgl/tree/main/ports/circuitpython) in omnipython-lvgl. The old repository is archived."
+      "displayif": "now [`modules/displayif`](https://github.com/PyDevices/omnipython-builds/tree/main/modules/displayif) in omnipython-builds.",
+      "audiocomponents": "split into [`audioinstruments`](https://github.com/PyDevices/audioinstruments) and [`audioeffects`](https://github.com/PyDevices/audioeffects).",
+      "audioif": "now [`modules/audioif`](https://github.com/PyDevices/omnipython-builds/tree/main/modules/audioif) in omnipython-builds.",
+      "cameraif": "now [`modules/cameraif`](https://github.com/PyDevices/omnipython-builds/tree/main/modules/cameraif) in omnipython-builds.",
+      "usbif": "the C module is now [`modules/usbhost`](https://github.com/PyDevices/omnipython-builds/tree/main/modules/usbhost) in omnipython-builds; the Python USB packages are in [omnipython](https://github.com/PyDevices/omnipython/blob/main/docs/guides/usb.md).",
+      "lvgl-bindings": "now [`binding`](https://github.com/PyDevices/omnipython-lvgl/tree/main/binding) in omnipython-lvgl.",
+      "lvgl-micropython": "now [`ports/micropython`](https://github.com/PyDevices/omnipython-lvgl/tree/main/ports/micropython) in omnipython-lvgl.",
+      "lvgl-python": "now [`ports/cpython`](https://github.com/PyDevices/omnipython-lvgl/tree/main/ports/cpython) in omnipython-lvgl.",
+      "lvgl-circuitpython": "now [`ports/circuitpython`](https://github.com/PyDevices/omnipython-lvgl/tree/main/ports/circuitpython) in omnipython-lvgl."
     },
     "portal_cards": {
       "_comment": "The front page below the hero: try_it is the two doors to try it now, then the cards, first to last, what a new visitor needs first at the top, then the line pointing to the PyDevices tools. A card with 'repo' takes its link and glyph from that repository's entry; one without names its own. Every repository whose portal_grid is not false must be a card.",
@@ -212,7 +212,7 @@
     "theme_color": "var(--tier-1-amber)",
     "eyebrow": "displayif · moved",
     "headline": "displayif has moved into omnipython-builds.",
-    "description": "Moved to omnipython-builds as modules/displayif, with its history. It was never published on its own: it reaches you in firmware built by omnipython-builds' build.py, so that is where it is built, tested and changed now. Your code doesn't change. The old repository is archived.",
+    "description": "Moved to omnipython-builds as modules/displayif, with its history. It was never published on its own: it reaches you in firmware built by omnipython-builds' build.py, so that is where it is built, tested and changed now. Your code doesn't change.",
     "buttons": [
       {
         "label": "modules/displayif",
@@ -230,8 +230,8 @@
         "tier_color": true
       },
       {
-        "label": "Archived repo",
-        "href": "https://github.com/PyDevices/displayif",
+        "label": "OmniPython",
+        "href": "https://omnipython.org/",
         "tier_color": true
       }
     ]
@@ -290,7 +290,7 @@
     "theme_color": "var(--tier-1-amber)",
     "eyebrow": "audioif · moved",
     "headline": "audioif has moved into omnipython-builds.",
-    "description": "Moved to omnipython-builds as modules/audioif, with its history. It was never published on its own: it reaches you in firmware built by omnipython-builds' build.py, so that is where it is built, tested and changed now. Your code doesn't change. The old repository is archived.",
+    "description": "Moved to omnipython-builds as modules/audioif, with its history. It was never published on its own: it reaches you in firmware built by omnipython-builds' build.py, so that is where it is built, tested and changed now. Your code doesn't change.",
     "buttons": [
       {
         "label": "modules/audioif",
@@ -308,8 +308,8 @@
         "tier_color": true
       },
       {
-        "label": "Archived repo",
-        "href": "https://github.com/PyDevices/audioif",
+        "label": "OmniPython",
+        "href": "https://omnipython.org/",
         "tier_color": true
       }
     ]
@@ -458,7 +458,7 @@
     "theme_color": "var(--tier-1-amber)",
     "eyebrow": "audiocomponents · moved",
     "headline": "audiocomponents has split into audioinstruments and audioeffects.",
-    "description": "Split into two repositories: audioinstruments, the playable synthesizers, organs, electric pianos and drum machines, and audioeffects, the studio and guitar-pedal effects. Both are on PyPI and the MIP index, under the same names. Your code doesn't change. The old repository is archived.",
+    "description": "Split into two repositories: audioinstruments, the playable synthesizers, organs, electric pianos and drum machines, and audioeffects, the studio and guitar-pedal effects. Both are on PyPI and the MIP index, under the same names. Your code doesn't change.",
     "buttons": [
       {
         "label": "audioinstruments",
@@ -476,8 +476,8 @@
         "tier_color": true
       },
       {
-        "label": "Archived repo",
-        "href": "https://github.com/PyDevices/audiocomponents",
+        "label": "OmniPython",
+        "href": "https://omnipython.org/",
         "tier_color": true
       }
     ]
@@ -491,7 +491,7 @@
     "theme_color": "var(--tier-1-amber)",
     "eyebrow": "usbif · moved",
     "headline": "usbif has moved, to two homes.",
-    "description": "The C module is now usbhost, in omnipython-builds as modules/usbhost (its binding is _usbhost, it was _usbif). The Python USB packages (usb.core, the host and device classes, usb-hid) are top-level packages in omnipython, installed with mip. Code that uses the packages doesn't change. The old repository is archived.",
+    "description": "The C module is now usbhost, in omnipython-builds as modules/usbhost (its binding is _usbhost, it was _usbif). The Python USB packages (usb.core, the host and device classes, usb-hid) are top-level packages in omnipython, installed with mip. Code that uses the packages doesn't change.",
     "buttons": [
       {
         "label": "modules/usbhost",
@@ -509,8 +509,8 @@
         "tier_color": true
       },
       {
-        "label": "Archived repo",
-        "href": "https://github.com/PyDevices/usbif",
+        "label": "OmniPython",
+        "href": "https://omnipython.org/",
         "tier_color": true
       }
     ]
@@ -524,7 +524,7 @@
     "theme_color": "var(--tier-1-amber)",
     "eyebrow": "cameraif · moved",
     "headline": "cameraif has moved into omnipython-builds.",
-    "description": "Moved to omnipython-builds as modules/cameraif, with its history. It was never published on its own: it reaches you in firmware built by omnipython-builds' build.py, so that is where it is built, tested and changed now. Your code doesn't change. The old repository is archived.",
+    "description": "Moved to omnipython-builds as modules/cameraif, with its history. It was never published on its own: it reaches you in firmware built by omnipython-builds' build.py, so that is where it is built, tested and changed now. Your code doesn't change.",
     "buttons": [
       {
         "label": "modules/cameraif",
@@ -542,8 +542,8 @@
         "tier_color": true
       },
       {
-        "label": "Archived repo",
-        "href": "https://github.com/PyDevices/cameraif",
+        "label": "OmniPython",
+        "href": "https://omnipython.org/",
         "tier_color": true
       }
     ]
@@ -765,7 +765,7 @@
     "theme_color": "var(--tier-3-blue)",
     "eyebrow": "lvgl-bindings · moved",
     "headline": "lvgl-bindings has moved into omnipython-lvgl.",
-    "description": "Moved to omnipython-lvgl as binding/, the generator that parses LVGL's C headers into the MicroPython, CircuitPython and CPython modules, with its history. Your code doesn't change. The old repository is archived.",
+    "description": "Moved to omnipython-lvgl as binding/, the generator that parses LVGL's C headers into the MicroPython, CircuitPython and CPython modules, with its history. Your code doesn't change.",
     "buttons": [
       {
         "label": "omnipython-lvgl",
@@ -783,8 +783,8 @@
         "tier_color": true
       },
       {
-        "label": "Archived repo",
-        "href": "https://github.com/PyDevices/lvgl-bindings",
+        "label": "OmniPython",
+        "href": "https://omnipython.org/",
         "tier_color": true
       }
     ]
@@ -798,7 +798,7 @@
     "theme_color": "var(--tier-3-blue)",
     "eyebrow": "lvgl-micropython · moved",
     "headline": "lvgl-micropython has moved into omnipython-lvgl.",
-    "description": "Moved to omnipython-lvgl as its MicroPython port: build it into your firmware from the same repository that holds the generator. Your code doesn't change. The old repository is archived.",
+    "description": "Moved to omnipython-lvgl as its MicroPython port: build it into your firmware from the same repository that holds the generator. Your code doesn't change.",
     "buttons": [
       {
         "label": "omnipython-lvgl",
@@ -816,8 +816,8 @@
         "tier_color": true
       },
       {
-        "label": "Archived repo",
-        "href": "https://github.com/PyDevices/lvgl-micropython",
+        "label": "OmniPython",
+        "href": "https://omnipython.org/",
         "tier_color": true
       }
     ]
@@ -831,7 +831,7 @@
     "theme_color": "var(--tier-3-blue)",
     "eyebrow": "lvgl-python · moved",
     "headline": "lvgl-python has moved into omnipython-lvgl.",
-    "description": "Moved to omnipython-lvgl as its CPython port. The wheels are omnipython-lvgl on PyPI. Your code doesn't change. The old repository is archived.",
+    "description": "Moved to omnipython-lvgl as its CPython port. The wheels are omnipython-lvgl on PyPI. Your code doesn't change.",
     "buttons": [
       {
         "label": "omnipython-lvgl",
@@ -849,8 +849,8 @@
         "tier_color": true
       },
       {
-        "label": "Archived repo",
-        "href": "https://github.com/PyDevices/lvgl-python",
+        "label": "OmniPython",
+        "href": "https://omnipython.org/",
         "tier_color": true
       }
     ]
@@ -864,7 +864,7 @@
     "theme_color": "var(--tier-3-blue)",
     "eyebrow": "lvgl-circuitpython · moved",
     "headline": "lvgl-circuitpython has moved into omnipython-lvgl.",
-    "description": "Moved to omnipython-lvgl as its CircuitPython port: build it into your firmware from the same repository that holds the generator. Your code doesn't change. The old repository is archived.",
+    "description": "Moved to omnipython-lvgl as its CircuitPython port: build it into your firmware from the same repository that holds the generator. Your code doesn't change.",
     "buttons": [
       {
         "label": "omnipython-lvgl",
@@ -882,8 +882,8 @@
         "tier_color": true
       },
       {
-        "label": "Archived repo",
-        "href": "https://github.com/PyDevices/lvgl-circuitpython",
+        "label": "OmniPython",
+        "href": "https://omnipython.org/",
         "tier_color": true
       }
     ]
