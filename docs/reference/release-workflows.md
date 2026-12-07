@@ -107,3 +107,6 @@ lists every tag.
   index, and the Release Health page drops that column.
 - **`publishing-v32`** builds omnipython and omnipython-desktop with
   `requires-python >=3.10`, the oldest Python they import on.
+- **`publishing-v33`** waits after the library-index request until the index's
+  `pins.json` records the release, and fails after `pin-timeout-seconds` (300
+  by default) if it doesn't. It also drops the old MIP index's sync workflow.
