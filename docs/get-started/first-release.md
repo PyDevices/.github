@@ -3,8 +3,7 @@
 You release a package by merging a pull request. Pick a repository that
 publishes (see [what each repository publishes](../reference/release-workflows.md#what-each-repository-publishes))
 and start with a development version. It reaches PyPI, the release's attached
-files and, for a repository that requests it, the library index, but not the
-MIP index.
+files and, for a repository that requests it, the library index.
 
 ```bash
 gh workflow run prepare-release.yml --repo PyDevices/<repository> -f version=X.Y.Z.dev1

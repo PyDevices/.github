@@ -220,7 +220,7 @@ MicroPython because `.frozen` resolves first.
 ## Optional by design
 
 The workflow helpers — [omnipython-builds](https://github.com/PyDevices/omnipython-builds)' presets,
-[mcuctl](https://github.com/PyDevices/mcuctl), and the custom
-[MIP index](https://github.com/PyDevices/mip) — are **all optional**. Stock
+[mcuctl](https://github.com/PyDevices/mcuctl), and the
+[library index](https://lib.omnipython.org) — are **all optional**. Stock
 `make USER_C_MODULES=...`, `mpremote`, `circup`, and any standalone IDE work
 unchanged.

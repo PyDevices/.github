@@ -13,7 +13,7 @@ Prepare release (workflow_dispatch, optional version)
   -> you confirm or edit the version on that PR, then merge it
   -> Tag release creates the vX.Y.Z tag and GitHub Release
   -> Publish release packages: build -> files attached to the Release -> PyPI
-     -> MIP index (final releases only) and library index -> health report
+     -> library index (every release, pre-releases included) -> health report
 ```
 
 Choosing the version is the one step the automation leaves to you.
@@ -66,7 +66,7 @@ to tag `VERSION` as it stands, or give a version or the merge's SHA. Set
 ## 4. Publish release packages runs on the Release
 
 The publish workflow resolves and checks the tag, builds, attaches the built
-files to the Release, uploads them to PyPI, requests MIP and library-index
+files to the Release, uploads them to PyPI, requests library-index
 publication, and reports to the [Release Health
 dashboard](../how-it-works/release-chain.md#the-release-health-dashboard)
 whatever the outcome. How the PyPI upload is set up is in
@@ -115,27 +115,29 @@ use `skip-existing: true`, so a partial upload completes without replacing
 files PyPI already took. A retry that needs PyPI runs on the tag, not `main`
 ([why](publish-to-pypi.md#the-two-caller-jobs)).
 
-If only the MIP run or its Pages deployment failed, rerun its failed jobs:
+If only the library index's run in `PyDevices/lib` or its Pages deployment
+failed, rerun its failed jobs:
 
 ```bash
-gh run rerun <mip-run-id> --repo PyDevices/mip --failed
+gh run rerun <publish-run-id> --repo PyDevices/lib --failed
 ```
 
-A rerun can stay pinned to the reusable-workflow commit the first attempt
-used. If the reusable's ref changed since, start a new exact-tag retry from the
-source repository, or dispatch the MIP queue by hand:
+If the request never reached `lib`, record it there by hand. The run commits
+the pin to `pins.json`, rebuilds every package and deploys:
 
 ```bash
-gh workflow run process-mip-publication-request.yml \
-  --repo PyDevices/mip \
-  -f source-repository=PyDevices/<repository> \
-  -f source-ref=vX.Y.Z \
-  -f version=X.Y.Z \
-  -f profile=<palettes|pdwidgets|pygraphics|omnipython|audioinstruments|audioeffects>
+gh workflow run publish.yml \
+  --repo PyDevices/lib \
+  -f profile=<omnipython|palettes|pdwidgets|pygraphics|pngio|audioinstruments|audioeffects|applibs> \
+  -f repository=PyDevices/<repository> \
+  -f ref=vX.Y.Z
 ```
 
-Dispatch the queue directly only to recover, after you've confirmed the tag
-and the profile. A repository's own release is the normal way in.
+The `palettes`, `pdwidgets` and `pngio` profiles take their own tags
+(`palettes-vX.Y.Z`, for example). Record a pin by hand only to recover, after
+you've confirmed the tag and the profile. A repository's own release is the
+normal way in. With every input empty, the same workflow rebuilds from the pins
+as they are.
 
 ## Correct a bad release
 
@@ -150,5 +152,5 @@ the release impossible to reproduce.
    upload replacement files under the same version.
 
 Publishing the corrected version replaces the package's `latest` entry in the
-MIP index. To pull a bad release back sooner, see
+library index. To pull a bad release back sooner, see
 [roll back a release](roll-back-a-release.md).

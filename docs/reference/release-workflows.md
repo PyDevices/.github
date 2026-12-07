@@ -5,7 +5,7 @@ The release chain's moving parts, as tables. How they fit together is in
 
 ## What each repository publishes
 
-| Source repository | PyPI | MIP index |
+| Source repository | PyPI | Library index |
 |---|---|---|
 | `omnipython` | `omnipython` (all of `lib/`) and `omnipython-desktop` | `omnipython` |
 | `pygraphics` | `omnipython-pygraphics`: Linux, Windows, Android and WASM wheels | pure-Python `pygraphics` |
@@ -17,12 +17,13 @@ The release chain's moving parts, as tables. How they fit together is in
 
 The `palettes` and `pdwidgets` folders of `omnipython` publish separately, on
 `palettes-vX.Y.Z` and `pdwidgets-vX.Y.Z` tags, to PyPI and the library
-index. The library index (`PyDevices/lib`) takes every release of every
+index. The library index (`PyDevices/lib`, served at
+[lib.omnipython.org](https://lib.omnipython.org)) takes every release of every
 repository that asks it, pre-releases included.
 
-pip distribution names carry a prefix (`omnipython-` or `omnipython-`); MIP
-package names don't. `omnipython` and `omnipython-desktop` keep the same name in
-both. `mcuctl` also publishes its VS Code extension with `publish-vsix.yml`,
+pip distribution names carry a prefix (`omnipython-` or `omnipython-`);
+package names on the library index don't. `omnipython` and
+`omnipython-desktop` keep the same name in both. `mcuctl` also publishes its VS Code extension with `publish-vsix.yml`,
 outside this chain.
 
 ## Inputs of `reusable-publish-release-packages.yml`
@@ -37,7 +38,7 @@ outside this chain.
 | `linux-aarch64` | `native-and-wasm` only, from `publishing-v21`: also build Linux aarch64 wheels on a native ARM runner, for 64-bit Raspberry Pi OS and other ARM boards. Count them in `expected-wheel-count` |
 | `install-dependencies` | `pure-python` only: install dependencies before the smoke test |
 | `checkout-submodules` | Check out submodules before building |
-| `mip-profile` | A synchronization profile, or a comma-separated list when a repository publishes several packages; empty skips MIP and the library index |
+| `mip-profile` | A library-index profile, or a comma-separated list when a repository publishes several packages; empty skips the library index |
 | `release-ref` | An exact `vX.Y.Z` tag, for a `workflow_dispatch` retry; empty on a release event |
 | `working-directory` | `pure-python` only: the directory with `pyproject.toml` |
 | `pypi-publish` | Send every release, pre-releases included, to PyPI; see [publish to PyPI](../guides/publish-to-pypi.md) |
@@ -52,7 +53,7 @@ jobs:
       build-kind: pure-python          # or native-and-wasm, omnipython-multi
       distribution-name: omnipython-palettes
       import-name: palettes
-      mip-profile: palettes            # omit to skip MIP
+      mip-profile: palettes            # omit to skip the library index
       release-ref: ${{ inputs.release-ref }}
     secrets: inherit
 ```
@@ -61,7 +62,7 @@ jobs:
 
 | Secret | Where | Purpose |
 |---|---|---|
-| `PYDEVICES_APP_ID`, `PYDEVICES_APP_PRIVATE_KEY` | Every publishing repository and `PyDevices/mip` | Mint short-lived GitHub App tokens: to open release PRs, create tags and Releases (so `on: release` fires), dispatch the MIP queue and send the Release Health report |
+| `PYDEVICES_APP_ID`, `PYDEVICES_APP_PRIVATE_KEY` | Every publishing repository | Mint short-lived GitHub App tokens: to open release PRs, create tags and Releases (so `on: release` fires), dispatch the library index and send the Release Health report |
 | `VSCE_PAT`, `OVSX_PAT` | `mcuctl` only (`publish-vsix.yml`) | VS Marketplace and Open VSX; both optional, the steps skip when unset |
 
 PyPI needs no secret: it uses Trusted Publishing; see
@@ -81,10 +82,7 @@ grep -rn "PyDevices/\.github.*@publishing" .github/workflows
 ```
 
 `git ls-remote --tags https://github.com/PyDevices/.github 'publishing-v*'`
-lists every tag. `mip` keeps its tools-ref in two places
-(`process-mip-publication-request.yml` and `deploy-mip-index-to-pages.yml`);
-move them together, because the deploy workflow rebuilds every package and an
-older tools ref overwrites what a publication wrote.
+lists every tag.
 
 ## Tag history to know
 
