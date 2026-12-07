@@ -21,10 +21,8 @@ from omnipython_package_metadata import OMNIPYTHON_DESCRIPTIONS
 DEBRIS = {"__pycache__", "README.md", "build", "dist"}
 # No internal dependency table here: with lib/ shipped as one distribution the
 # graph between its components is internal imports, not package requirements.
-# synchronize_mip_package.py still needs it, because MIP publishes each
-# component separately.
-# See synchronize_mip_package.py: the desktop distribution ships utils/ plus
-# the desktop board config directory, both taken whole.
+# The desktop distribution ships utils/ plus the desktop board config
+# directory, both taken whole.
 DESKTOP_DIR = "board_configs/desktop"
 
 
@@ -43,8 +41,8 @@ def components(directory: Path) -> list[Path]:
 
 def copy_component(source: Path, destination: Path) -> None:
     if source.is_dir():
-        # Mirrors ignore_debris in synchronize_mip_package.py: the top level is
-        # gated by publishable(), everything nested is gated here.
+        # The top level is gated by publishable(), everything nested is gated
+        # here.
         shutil.copytree(
             source,
             destination,

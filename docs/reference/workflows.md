@@ -18,7 +18,6 @@ Inputs, secrets and tags are in [release workflows](release-workflows.md).
 | `reusable-build-native-and-wasm-wheels.yml` | cibuildwheel: Linux, Windows, Android and Pyodide wasm32 |
 | `reusable-build-omnipython-distributions.yml` | The `omnipython` and `omnipython-desktop` distributions, derived from `lib/` and `utils/` |
 | `reusable-request-mip-publication.yml` | Dispatch into the library index's publication queue in `lib`, once per profile |
-| `reusable-synchronize-mip-package.yml` | No longer called: it fed the old MIP index, which is retired |
 | `reusable-validate-pyscript-filesystem-toml.yml` | Check a `*.toml` filesystem map against the tree it claims to mirror |
 | `reusable-style-check.yml` | Fail a pull request on the mechanical house-style rules ([the style check](#the-style-check)) |
 | `reusable-docs-site.yml` | Build the whole documentation site with the caller's pages in it, fail on the caller's warnings, and after a push to `main` ask Read the Docs to rebuild ([build and publish documentation](../guides/build-and-publish-docs.md#warnings)) |
