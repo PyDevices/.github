@@ -52,8 +52,9 @@ on:
         type: boolean
       mip-profile:
         description: >-
-          synchronize_mip_package.py profile, or a comma-separated list where a
-          repository publishes more than one package; empty skips MIP
+          Library-index profile, or a comma-separated list where a
+          repository publishes more than one package; empty skips the
+          library index
         default: ""
         type: string
       release-ref:
