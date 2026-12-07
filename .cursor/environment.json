@@ -11,7 +11,6 @@
     "github.com/PyDevices/pygraphics",
     "github.com/PyDevices/omnipython-lvgl",
     "github.com/PyDevices/mcuctl",
-    "github.com/PyDevices/mip",
     "github.com/PyDevices/workbench",
     "github.com/PyDevices/android-template",
     "github.com/PyDevices/android-runner",
