@@ -28,6 +28,15 @@ on:
           No longer read: the old mip index is retired and is never asked.
         default: true
         type: boolean
+      pin-timeout-seconds:
+        description: >-
+          How long to wait for the library index to record the release in its
+          pins.json before the request fails.
+        default: 300
+        type: number
+      publishing-tools-ref:
+        default: publishing-v32
+        type: string
 
 permissions:
   contents: read
@@ -78,3 +87,32 @@ jobs:
               exit 1
           fi
           echo "dispatched $dispatched profile(s) to the library index"
+
+      - name: Check out shared publishing tools
+        uses: actions/checkout@v7
+        with:
+          repository: PyDevices/.github
+          ref: ${{ inputs.publishing-tools-ref }}
+          path: .omnipython-publishing-tools
+
+      # GitHub accepts a dispatch whether or not a run ever starts, so the
+      # request isn't done until the library index's record job has written
+      # the release into pins.json on main. That job isn't queued and commits
+      # within seconds of its run starting; a later release from the same
+      # repository that has already moved the pin past this one counts too.
+      - name: Confirm the library index recorded the release
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          # The App token reaches lib only; this repository's own token reads
+          # its history, to tell whether a later release moved the pin on.
+          SOURCE_TOKEN: ${{ github.token }}
+          SOURCE_REPOSITORY: ${{ github.repository }}
+          SOURCE_REF: ${{ inputs.release-ref }}
+          PUBLICATION_PROFILES: ${{ inputs.profile }}
+          PIN_TIMEOUT: ${{ inputs.pin-timeout-seconds }}
+        run: |
+          python3 .omnipython-publishing-tools/scripts/confirm_index_pin.py \
+            --repository "$SOURCE_REPOSITORY" \
+            --ref "$SOURCE_REF" \
+            --profiles "$PUBLICATION_PROFILES" \
+            --timeout "$PIN_TIMEOUT"
