@@ -10,7 +10,7 @@ on:
         required: true
         type: string
       publishing-tools-ref:
-        default: publishing-v32
+        default: publishing-v33
         type: string
 
 permissions:

@@ -35,7 +35,7 @@ on:
         default: 300
         type: number
       publishing-tools-ref:
-        default: publishing-v32
+        default: publishing-v33
         type: string
 
 permissions:

@@ -11,7 +11,7 @@ on:
   workflow_call:
     inputs:
       publishing-tools-ref:
-        default: publishing-v32
+        default: publishing-v33
         type: string
 
 permissions:
