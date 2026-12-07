@@ -145,7 +145,11 @@ whole publication step: every release reaches it, pre-releases included.
 **Request.** `reusable-request-mip-publication.yml` mints an App token scoped
 to `lib` and sends one `publish-package-release` dispatch per profile in the
 `mip-profile` input, naming the source repository, the exact tag and the
-version. Despite its name, it asks only the library index.
+version. Despite its name, it asks only the library index. It then waits, five
+minutes by default, for `lib`'s `pins.json` on `main` to name that tag for
+each profile, and fails if it doesn't: GitHub accepts a dispatch whether or not
+a run ever starts. A pin that a later release of the same repository has
+already moved past the tag counts as recorded.
 
 **Record.** A `record` job commits the release's profile and tag to
 `pins.json` at once and outside the queue, because GitHub's concurrency group
