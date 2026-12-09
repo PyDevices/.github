@@ -70,6 +70,7 @@
     "apps:apps/__init__.py": "package marker",
     "apps:apps/manifest.py": "the apps' freeze manifest",
     "apps:apps/package.json": "the omip package list for every app",
+    "apps:apps/apps-init.json": "the omip package that installs the apps folder's __init__.py, which every app needs",
     "apps:apps/pyproject.toml": "the pip package for every app, with its own row",
     "apps:apps/omnipython-apps.ico": "the Start menu icon for the omnipython-apps command, which has its own row",
     "apps:lib/applibs.json": "the omip package list for applibs, which has its own row",
@@ -281,7 +282,7 @@
     {"name": "Bluetooth Receiver", "group": "apps", "does": "Play what a phone sends over Bluetooth, with its cover, every track detail, its transport and a small spectrum on screen.", "repo": "apps", "path": "apps/btreceiver", "get": ["appmip", "mip:app-btreceiver", "clone"], "runs": "MP with Bluetooth Classic and audio out, Desktop"},
     {"name": "Eye Camera", "group": "apps", "does": "Take photos and H.264 video with sound, keep an album and spot people and faces, as the ESP32-P4X-EYE's own camera app does.", "repo": "apps", "path": "apps/eyecam", "get": ["appmip", "mip:app-eyecam", "clone"], "runs": "MP on ESP32-P4, Desktop"},
     {"name": "midiEngine", "group": "apps", "does": "Play General MIDI from a SoundFont and a USB or Bluetooth MIDI keyboard.", "repo": "apps", "path": "apps/midiengine", "get": ["appmip", "mip:app-midiengine", "clone"], "runs": "ESP32-P4 touch board"},
-    {"name": "Backline", "group": "apps", "does": "Play drums from a footswitch: songs with intros, fills and outros on drum machines, SoundFont drums or your own samples.", "repo": "apps", "path": "apps/backline", "get": ["appmip", "mip:app-backline", "clone"], "runs": "Desktop (MicroPython, CPython)"},
+    {"name": "Backline", "group": "apps", "does": "Play drums from a footswitch: songs with intros, fills and outros on drum machines, SoundFont drums or your own samples.", "repo": "apps", "path": "programs/backline", "get": ["clone"], "runs": "MP with a screen and audio out, in Home; Desktop (CPython)"},
     {"name": "Backline in a web page", "group": "apps", "does": "Run Backline's drum machine in a browser tab, as the box itself or as the desk for a board, with Web Bluetooth and WebSerial.", "repo": "apps", "path": "programs/backline-web", "get": ["clone"], "runs": "Web"},
     {"name": "Stompbox", "group": "apps", "does": "Play a guitar or WAV clip through an Airwindows effect, with its knobs on screen.", "repo": "apps", "path": "apps/stompbox", "get": ["appmip", "mip:app-stompbox", "clone"], "runs": "ESP32-P4 touch board, with `audioairwindows`"},
     {"name": "MP3 player", "group": "apps", "does": "Play the songs on an SD card, with a spectrum.", "repo": "apps", "path": "apps/mp3", "get": ["appmip", "mip:app-mp3", "clone"], "runs": "ESP32-P4 touch board"},
@@ -326,5 +327,8 @@
     {"name": "PyDevices.github.io", "group": "project", "does": "Read the website: the front page, a page for each project and the live demos.", "repo": "PyDevices.github.io", "path": "README.md", "web": "https://omnipython.org/", "get": ["open"], "runs": "Web"},
     {"name": "pydevices.com", "group": "project", "does": "Read the PyDevices company page and the pages for MCU Control, mpvst and Workbench.", "repo": "pydevices.com", "path": "README.md", "web": "https://pydevices.com/", "get": ["open"], "runs": "Web"},
     {"name": "lib", "group": "project", "does": "Browse the `mip` index for the libraries, board configs and drivers.", "repo": "lib", "path": "README.md", "web": "https://lib.omnipython.org", "get": ["open"], "runs": "Web"}
-  ]
+  ],
+  "retired": {
+    "app-backline": "Backline moved to programs/ in the apps repository and is no longer published; it leaves the index with the next apps release"
+  }
 }
