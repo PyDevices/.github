@@ -26,7 +26,7 @@ POINTERS = {
     ),
     "pydevices-desktop": (
         "0.3.8", "omnipython-desktop", "0.8.0",
-        "Your imports keep their names, such as `board_config` and `usdl2`.",
+        "Your imports keep their names, such as `board_config` and `_sdl2`.",
     ),
     "pydevices-audiodsp": (
         "0.6.11", "omnipython-audiodsp", "0.6.16",
