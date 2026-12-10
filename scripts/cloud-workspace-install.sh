@@ -201,7 +201,7 @@ link_omnipython pdwidgets "$REPOS/pdwidgets"
 link_omnipython gallery "$REPOS/gallery"
 link_omnipython android-template "$REPOS/android-template"
 
-# The C modules (displayif, audioif, cameraif, usbhost) live inside
+# The C modules (displayif, audioif, cameraio, usbhost) live inside
 # omnipython-builds under modules/, so they need no checkout of their own;
 # build_mp.py clones anything else it needs (ulab, say) at the commit
 # omnipython-builds pins. The repositories below are siblings at the workspace root,
