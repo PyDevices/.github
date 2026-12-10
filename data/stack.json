@@ -267,6 +267,7 @@
 
     {"name": "All-apps page", "group": "apps", "does": "Open Home and every app in a browser tab with nothing to install, on MicroPython, or on CPython with Pyodide at /pyodide/.", "repo": "omnipython-builds", "path": "docs/guides/build-the-all-apps-page.md", "web": "https://apps.omnipython.org/", "get": ["open"], "runs": "Web"},
     {"name": "Gallery", "group": "apps", "does": "Try a piano, a spectrum analyzer, games, dashboards, a TV remote and more, on any host.", "repo": "gallery", "path": "README.md", "web": "https://gallery.omnipython.org/", "get": ["open"], "runs": "MP, CP, Desktop, Web, Android"},
+    {"name": "apps-init", "group": "apps", "does": "Put the apps folder's `__init__.py` on a board; every app installs it, so you rarely ask for it yourself.", "repo": "apps", "path": "apps/__init__.py", "get": ["mip:apps-init"], "runs": "MP, CP"},
     {"name": "omnipython-apps", "group": "apps", "does": "Install every app at once, on a board or a desktop, from a release or the main branch.", "repo": "apps", "path": "apps", "guide": "apps:docs/get-started/install.md", "get": ["mip:apps", "pip:omnipython-apps", "bundlemip", "clone"], "runs": "MP, Desktop"},
     {"name": "OmniPython Apps launcher", "group": "apps", "does": "Start Home, or one app, on a computer with one command, and add Home to the Windows Start menu.", "repo": "apps", "path": "apps/desktop.py", "guide": "apps:docs/get-started/install.md", "get": ["pip:omnipython-apps"], "runs": "Desktop"},
     {"name": "Synth Station", "group": "apps", "does": "Pick an instrument and play it from a MIDI keyboard, with a front panel for its knobs and patches.", "repo": "apps", "path": "apps/synthstation", "get": ["appmip", "mip:app-synthstation", "clone"], "runs": "MP, Desktop, Web"},
@@ -327,8 +328,5 @@
     {"name": "PyDevices.github.io", "group": "project", "does": "Read the website: the front page, a page for each project and the live demos.", "repo": "PyDevices.github.io", "path": "README.md", "web": "https://omnipython.org/", "get": ["open"], "runs": "Web"},
     {"name": "pydevices.com", "group": "project", "does": "Read the PyDevices company page and the pages for MCU Control, mpvst and Workbench.", "repo": "pydevices.com", "path": "README.md", "web": "https://pydevices.com/", "get": ["open"], "runs": "Web"},
     {"name": "lib", "group": "project", "does": "Browse the `mip` index for the libraries, board configs and drivers.", "repo": "lib", "path": "README.md", "web": "https://lib.omnipython.org", "get": ["open"], "runs": "Web"}
-  ],
-  "retired": {
-    "app-backline": "Backline moved to programs/ in the apps repository and is no longer published; it leaves the index with the next apps release"
-  }
+  ]
 }
