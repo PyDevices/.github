@@ -92,7 +92,7 @@ Releases that don't use the trio:
 
 | Repository | Workflows |
 |---|---|
-| `omnipython` | `tests.yml`; `palettes.yml` and `pdwidgets.yml` for those folders; `appkit.yml`; `validate-pyscript-filesystem-toml.yml` |
+| `omnipython` | `tests.yml`; `palettes.yml` and `pdwidgets.yml` for those folders; `validate-pyscript-filesystem-toml.yml` |
 | `pygraphics` | `tests.yml` (pure Python, then the native extension with `PYGRAPHICS_TEST_NATIVE=1`); `validate-pyscript-filesystem-toml.yml` |
 | `audiodsp` | `test-cpython.yml`, `clean-build.yml`, `lint.yml`, `android-wheels.yml`; the parity gates also rerun at release time |
 | `audioinstruments` | `ci.yml` |
