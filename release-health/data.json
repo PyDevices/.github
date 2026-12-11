@@ -17,9 +17,9 @@
   "prerelease": true,
   "pypi": "success",
   "repo": "omnipython",
-  "run_url": "https://github.com/PyDevices/omnipython/actions/runs/48543831449",
-  "updated": "2026-12-10 12:18 UTC",
-  "version": "0.9.1rc4"
+  "run_url": "https://github.com/PyDevices/omnipython/actions/runs/48656829413",
+  "updated": "2026-12-10 22:02 UTC",
+  "version": "0.9.1rc5"
  },
  "omnipython-airwindows": {
   "assets": "success",
@@ -39,9 +39,9 @@
   "prerelease": true,
   "pypi": "success",
   "repo": "apps",
-  "run_url": "https://github.com/PyDevices/apps/actions/runs/48588082765",
-  "updated": "2026-12-10 16:06 UTC",
-  "version": "0.2.1rc4"
+  "run_url": "https://github.com/PyDevices/apps/actions/runs/48654321376",
+  "updated": "2026-12-10 21:43 UTC",
+  "version": "0.2.1rc5"
  },
  "omnipython-audiodsp": {
   "assets": "success",
@@ -61,9 +61,9 @@
   "prerelease": true,
   "pypi": "success",
   "repo": "audioeffects",
-  "run_url": "https://github.com/PyDevices/audioeffects/actions/runs/48250767185",
-  "updated": "2026-12-09 07:23 UTC",
-  "version": "0.5.4rc1"
+  "run_url": "https://github.com/PyDevices/audioeffects/actions/runs/48650895562",
+  "updated": "2026-12-10 21:46 UTC",
+  "version": "0.5.4rc2"
  },
  "omnipython-audioinstruments": {
   "assets": "success",
@@ -72,9 +72,9 @@
   "prerelease": true,
   "pypi": "success",
   "repo": "audioinstruments",
-  "run_url": "https://github.com/PyDevices/audioinstruments/actions/runs/48637785668",
-  "updated": "2026-12-10 20:25 UTC",
-  "version": "0.5.6rc2"
+  "run_url": "https://github.com/PyDevices/audioinstruments/actions/runs/48650863346",
+  "updated": "2026-12-10 21:32 UTC",
+  "version": "0.5.6rc3"
  },
  "omnipython-lvgl": {
   "assets": "success",
