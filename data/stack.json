@@ -75,6 +75,8 @@
     "omnipython-builds:modules/library.py": "a firmware recipe",
     "omnipython-builds:modules/library_modules.py": "a firmware recipe",
     "omnipython-builds:modules/left_out.py": "a firmware recipe",
+    "omnipython-builds:modules/module_api.h": "build support, nothing to import",
+    "omnipython-builds:modules/module_api_head.h": "build support, nothing to import",
     "omnipython-builds:modules/manifest.py": "a firmware recipe",
     "omnipython-builds:modules/firmware_info.py": "read through omip.versions()",
     "omnipython-builds:modules/micropython-lib": "a firmware recipe",
