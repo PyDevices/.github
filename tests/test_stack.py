@@ -46,7 +46,7 @@ class StackTests(unittest.TestCase):
         (self.root / "omnipython/drivers").mkdir(parents=True)
         (self.root / "omnipython/board_configs/desktop").mkdir(parents=True)
         (self.root / "omnipython/drivers/drivers.toml").write_text('[gt911]\nversion = "1"\n')
-        (self.root / "omnipython/mip-split.toml").write_text('[bledev]\nown-package = true\n')
+        (self.root / "omnipython/mip-split.toml").write_text('[bledev]\ntop-level = true\n')
 
     def test_a_listed_tree_passes(self) -> None:
         self.assertEqual(stack.check_tree(_data(), str(self.root)), [])

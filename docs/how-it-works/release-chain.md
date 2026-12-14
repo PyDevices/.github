@@ -81,29 +81,29 @@ disagree or use `./`.
 
 ## What the `omnipython` release contains
 
-The `omnipython` build keeps no inclusion list. The distribution is exactly
-`lib/`, though the two ecosystems package it differently:
+The release is everything in `lib/`, though the two ecosystems package it
+differently:
 
-- **One package in each.** On PyPI it's the `omnipython` distribution; on the
-  library index the `omnipython` package. A package per component was tried and dropped:
-  micropython-lib resolves `require()` by inclusion at build time rather than
-  as a dependency edge, so each package that required `events.py` carried its
-  own copy and installing two wrote the file twice.
+- **One wheel, a package per family.** On PyPI it's the `omnipython`
+  distribution. On the library index each family in `lib/` is its own package,
+  so a board can install `wifi_manager` without the rest, and `omnipython`
+  requires them all except `bledev`. A family's `packages/<name>/manifest.py`
+  names its files and what it requires. The published package keeps those
+  requirements as dependencies instead of copying the files in, so two packages
+  never carry the same module. The build fails if a file in `lib/` belongs to no
+  family or to two.
 - **A microcontroller gets only what can run on one.** `displaydev`, `audiodev`
   and `multimer` each carry platform backends, many of them desktop, browser or
   Android code. The source repository's `mip-split.toml` names the host-only
-  modules; they ship in `omnipython-desktop` instead, and `omnipython` lists its
+  modules; they ship in `omnipython-desktop` instead, and each package lists its
   files one by one so the install list is the manifest. A name in the file that
   no longer exists fails the sync, and so does a device-side module that
   imports a host-only one at module scope. A new backend nobody classified
   ships to the device, so forgetting costs one extra file on a board, never a
   missing import on a host.
-- **A package can publish to the library index on its own.** A
-  `mip-split.toml` section with `own-package = true` leaves the `omnipython`
-  package and becomes a package of its own, with its own `requires`.
-  `bledev` is one: a board without a radio doesn't carry BLE. On PyPI the code
-  stays in the `omnipython` wheel, and `pypi-extras` makes an extra such as
-  `pip install "omnipython[ble]"`.
+- **`bledev` stays a separate install.** A board without a radio doesn't carry
+  BLE. On PyPI the code is in the `omnipython` wheel, and `pypi-extras` in
+  `mip-split.toml` makes an extra such as `pip install "omnipython[ble]"`.
 - **A top-level directory can publish under its own name.** A section that is
   only `top-level = true` publishes `<repo>/<name>/` as the package `<name>`,
   with the directory's `manifest.py` as the single source for its description,
