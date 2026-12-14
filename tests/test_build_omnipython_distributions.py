@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import runpy
 import sys
 import tempfile
 import unittest
@@ -55,9 +56,7 @@ class VersionsInTheWheel(unittest.TestCase):
             build.stamp_version(src, "1.2.3")
             found = {}
             for path in src.rglob("*.py"):
-                module = {}
-                exec(path.read_text(encoding="utf-8"), module)
-                found[path.relative_to(src).as_posix()] = module["__version__"]
+                found[path.relative_to(src).as_posix()] = runpy.run_path(str(path))["__version__"]
             self.assertEqual(found, {"top.py": "1.2.3", "pkg/__init__.py": "1.2.3", "adafruit_midi/__init__.py": "0.0.1"})
 
 
