@@ -8,9 +8,13 @@ from __future__ import annotations
 
 import copy
 import json
+import shutil
+import subprocess
 import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
@@ -72,6 +76,67 @@ class HomeHeroTests(unittest.TestCase):
         html = generate_sites.build_above_the_fold_html("PyDevices.github.io", data)
         self.assertIn('data-hero-home="watch" data-hero-round="1" data-hero-apps="clock info"', html)
         self.assertNotIn("data-hero-app=", html)
+
+    def _boot_hero(self, names):
+        node = shutil.which("node")
+        if node is None:
+            self.skipTest("Node.js is needed to run the hero script")
+        portal = _db()["PyDevices.github.io"]["hero_canvas"]
+        self.assertEqual(portal, _db()["apps"]["hero_canvas"])
+        dataset = {"heroHome": portal["home"], "heroRound": "1", "heroApps": " ".join(portal["apps"])}
+        result = subprocess.run([
+            node, "-e", """
+const { readFileSync } = require("node:fs");
+const container = {
+  dataset: JSON.parse(process.argv[2]),
+  querySelector: () => null,
+  classList: { add() {} }
+};
+global.window = { dispatchEvent() {} };
+global.CustomEvent = class {};
+global.document = {
+  addEventListener() {},
+  querySelectorAll: () => [container]
+};
+const loadStub = async () => ({
+  async runPythonAsync(code) {
+    if (code !== "applibs.app.serve()") process.stdout.write(code);
+  }
+});
+eval(readFileSync(process.argv[1], "utf8")
+  .replace("import(HOME_RUNTIME)", "Promise.resolve({ loadMicroPython: loadStub })"));
+""", str(REPO / "assets/js/hero-runtime.js"), json.dumps(dataset),
+        ], check=True, capture_output=True, text=True, timeout=15)
+        self.assertEqual(result.stderr, "")
+        booted = []
+        hidden = []
+        display = SimpleNamespace(round=False)
+
+        def touch_launcher(app, home):
+            return SimpleNamespace(home=home, names=names, scan=lambda folder: None,
+                                   hide=lambda name, reason: hidden.append(name), boot=booted.append)
+
+        shell = SimpleNamespace(TouchLauncher=touch_launcher, TouchShell=lambda launcher: None,
+                                quiet_app_timers=lambda app: None)
+        app = SimpleNamespace(boardshell=shell)
+        with patch.dict(sys.modules, {
+            "os": SimpleNamespace(chdir=lambda path: None),
+            "boarddev": SimpleNamespace(env_set=lambda key, value: None),
+            "board_config": SimpleNamespace(display_drv=display),
+            "applibs": SimpleNamespace(app=app),
+            "applibs.app": app,
+            "appdev": SimpleNamespace(lvgl=SimpleNamespace(start=object)),
+        }):
+            exec(result.stdout, {})  # noqa: S102 - boot code from the local hero script
+        self.assertTrue(display.round)
+        self.assertEqual(hidden, ["home"])
+        return booted
+
+    def test_watch_is_home_when_both_watch_and_clock_are_installed(self) -> None:
+        self.assertEqual(self._boot_hero(("home", "watch", "clock", "info")), ["watch"])
+
+    def test_clock_is_home_when_watch_has_been_replaced(self) -> None:
+        self.assertEqual(self._boot_hero(("home", "clock", "info")), ["clock"])
 
 
 if __name__ == "__main__":
