@@ -13,6 +13,6 @@ Latest publish run per distribution, reported by the publishing workflow's repor
 | [omnipython-audioinstruments](https://github.com/PyDevices/audioinstruments/actions/runs/48715001408) | 0.5.6rc4 (pre) | OK | OK | OK | 2026-12-11 04:53 UTC |
 | [omnipython-lvgl](https://github.com/PyDevices/omnipython-lvgl/actions/runs/49268125734) | 9.6.4.dev1 (pre) | OK | -- | OK | 2026-12-14 11:03 UTC |
 | [omnipython-palettes](https://github.com/PyDevices/omnipython/actions/runs/49337525700) | 0.1.1rc1 (pre) | OK | OK | OK | 2026-12-14 16:40 UTC |
-| [omnipython-pdwidgets](https://github.com/PyDevices/omnipython/actions/runs/44077864949) | 0.0.26 | OK | OK | OK | 2026-11-17 11:53 UTC |
+| [omnipython-pdwidgets](https://github.com/PyDevices/omnipython/actions/runs/49337533992) | 0.0.27rc1 (pre) | OK | OK | OK | 2026-12-14 16:40 UTC |
 | [omnipython-pygraphics](https://github.com/PyDevices/pygraphics/actions/runs/48250679793) | 0.3.1rc1 (pre) | OK | OK | OK | 2026-12-09 07:31 UTC |
 | [pydevices](https://github.com/PyDevices/pydevices/actions/runs/43800043072) | 0.8.0.dev21 (pre) | OK | OK | -- | 2026-11-16 03:46 UTC |
