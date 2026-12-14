@@ -80,12 +80,12 @@
   "assets": "success",
   "distribution": "omnipython-lvgl",
   "mip": "skipped",
-  "prerelease": false,
-  "pypi": "success",
+  "prerelease": true,
+  "pypi": "pending",
   "repo": "omnipython-lvgl",
-  "run_url": "https://github.com/PyDevices/omnipython-lvgl/actions/runs/46845309868",
-  "updated": "2026-12-02 09:28 UTC",
-  "version": "9.6.3"
+  "run_url": "https://github.com/PyDevices/omnipython-lvgl/actions/runs/49268125734",
+  "updated": "2026-12-14 10:59 UTC",
+  "version": "9.6.4.dev1"
  },
  "omnipython-palettes": {
   "assets": "success",
