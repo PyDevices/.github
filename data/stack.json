@@ -73,6 +73,7 @@
     "omnipython-builds:modules/audioinstruments": "a firmware recipe for a repository listed on its own",
     "omnipython-builds:modules/icons": "a firmware recipe for a package listed on its own",
     "omnipython-builds:modules/library.py": "a firmware recipe",
+    "omnipython-builds:modules/library_index.py": "a firmware recipe",
     "omnipython-builds:modules/library_modules.py": "a firmware recipe",
     "omnipython-builds:modules/left_out.py": "a firmware recipe",
     "omnipython-builds:modules/module_api.h": "build support, nothing to import",
@@ -113,6 +114,7 @@
     {"name": "PyDevices Workbench", "group": "firmware", "does": "Edit and run MicroPython in a browser, in a built-in simulator or on a real board over USB, Bluetooth or WebREPL.", "repo": "workbench", "path": "README.md", "web": "https://workbench.pydevices.com/", "get": ["open"], "runs": "Web"},
     {"name": "Board configs", "group": "firmware", "does": "Describe one board's display, touch, audio and pins, so a program runs on it unchanged. There is one per board.", "repo": "omnipython", "path": "board_configs", "guide": "docs/boards/board-configs.md", "get": ["boardmip"], "runs": "MP, CP, Desktop"},
     {"name": "omip", "group": "firmware", "does": "Install a package on a board in one line, with what it needs from micropython-lib, or Adafruit's libraries on CircuitPython, after getting the board online if it isn't; list what has a newer release and update it, downloading everything before anything changes.", "repo": "omnipython", "path": "lib/omip.py", "guide": "docs/guides/bring-up-a-board.md", "get": ["mip:omip", "pip:omnipython", "firmware"], "runs": "MP, CP, Desktop, Web"},
+    {"name": "omnipython", "group": "firmware", "does": "Install every library in the omnipython repository at once. Each one is also a package of its own, for a board with less room.", "repo": "omnipython", "path": "lib", "guide": "docs/modules.md", "get": ["mip:omnipython", "pip:omnipython", "firmware"], "runs": "MP, CP, Desktop, Web, Android"},
     {"name": "omnipython-stock", "group": "firmware", "does": "Install the libraries that run on stock MicroPython or CircuitPython firmware in one line, at their newest.", "repo": "omnipython", "path": "packages/omnipython-stock", "get": ["githubomip"], "runs": "MP, CP"},
     {"name": "boarddev", "group": "firmware", "does": "Bring up a board's extra devices, such as its camera or sensors, only when you ask for them.", "repo": "omnipython", "path": "lib/boarddev.py", "guide": "docs/boards/board-contract.md", "get": ["mip:boarddev", "pip:omnipython", "firmware"], "runs": "MP, CP, Desktop, Web, Android"},
 
