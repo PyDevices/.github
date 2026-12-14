@@ -45,6 +45,22 @@ class StubsInTheWheel(unittest.TestCase):
         self.assertIn("setuptools>=69", text)
 
 
+class VersionsInTheWheel(unittest.TestCase):
+    def test_each_module_ends_with_the_release_version_but_a_pinned_copy(self) -> None:
+        with tempfile.TemporaryDirectory() as scratch:
+            src = Path(scratch)
+            for name in ("top.py", "pkg/__init__.py", "adafruit_midi/__init__.py"):
+                (src / name).parent.mkdir(exist_ok=True)
+                (src / name).write_text('__version__ = "0.0.1"\n', encoding="utf-8")
+            build.stamp_version(src, "1.2.3")
+            found = {}
+            for path in src.rglob("*.py"):
+                module = {}
+                exec(path.read_text(encoding="utf-8"), module)
+                found[path.relative_to(src).as_posix()] = module["__version__"]
+            self.assertEqual(found, {"top.py": "1.2.3", "pkg/__init__.py": "1.2.3", "adafruit_midi/__init__.py": "0.0.1"})
+
+
 class StubsInTheDesktopBundle(unittest.TestCase):
     def test_a_bundle_ships_its_stubs_and_marker_though_mip_does_not_list_them(self) -> None:
         with tempfile.TemporaryDirectory() as scratch:
