@@ -210,6 +210,17 @@ def write_project(
     )
 
 
+def stamp_version(src: Path, version: str) -> None:
+    """End each module with the release's ``__version__``, as the library index does.
+
+    adafruit_midi is a pinned copy of another project's package and keeps its own.
+    """
+    for module in src.rglob("*.py"):
+        if module.relative_to(src).parts[0] != "adafruit_midi":
+            with module.open("a", encoding="utf-8") as stream:
+                stream.write(f"\n\n__version__ = {version!r}\n")
+
+
 def build(root: Path, output: Path, version: str) -> None:
     work = output / "work"
     dist = output / "dist"
@@ -261,6 +272,7 @@ def build(root: Path, output: Path, version: str) -> None:
     stages.append(desktop)
 
     for stage in stages:
+        stamp_version(stage / "src", version)
         subprocess.run(
             [sys.executable, "-m", "build", str(stage), "--outdir", str(dist)],
             check=True,
