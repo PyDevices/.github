@@ -64,17 +64,15 @@ class HeroCanvasTests(unittest.TestCase):
         db[name]["hero_canvas"].pop("app", None)
         db[name]["hero_canvas"].pop("home", None)
         self.assertIn(f"{name}: hero_canvas names one of app or home", self._problems(db))
-        db[name]["hero_canvas"].update(app="radar_scope", home="watch")
+        db[name]["hero_canvas"].update(app="radar_scope", home="clock")
         self.assertIn(f"{name}: hero_canvas names one of app or home", self._problems(db))
 
 
 class HomeHeroTests(unittest.TestCase):
     def test_a_home_hero_boots_the_launcher_with_its_apps(self) -> None:
-        data = copy.deepcopy(_db()["PyDevices.github.io"])
-        data["hero_canvas"] = {"home": "watch", "width": 240, "height": 240,
-                               "shape": "round", "apps": ["clock", "info"]}
+        data = _db()["PyDevices.github.io"]
         html = generate_sites.build_above_the_fold_html("PyDevices.github.io", data)
-        self.assertIn('data-hero-home="watch" data-hero-round="1" data-hero-apps="clock info"', html)
+        self.assertIn('data-hero-home="clock" data-hero-round="1" data-hero-apps="info perch weather"', html)
         self.assertNotIn("data-hero-app=", html)
 
     def _boot_hero(self, names):
@@ -129,14 +127,14 @@ eval(readFileSync(process.argv[1], "utf8")
         }):
             exec(result.stdout, {})  # noqa: S102 - boot code from the local hero script
         self.assertTrue(display.round)
-        self.assertEqual(hidden, ["home"])
+        self.assertEqual(hidden, [name for name in names if name in ("home", "watch")])
         return booted
 
-    def test_watch_is_home_when_both_watch_and_clock_are_installed(self) -> None:
-        self.assertEqual(self._boot_hero(("home", "watch", "clock", "info")), ["watch"])
+    def test_clock_is_home_when_both_watch_and_clock_are_installed(self) -> None:
+        self.assertEqual(self._boot_hero(("home", "watch", "clock", "info")), ["clock"])
 
     def test_clock_is_home_when_watch_has_been_replaced(self) -> None:
-        self.assertEqual(self._boot_hero(("home", "clock", "info")), ["clock"])
+        self.assertEqual(self._boot_hero(("home", "clock", "info", "perch", "weather")), ["clock"])
 
 
 if __name__ == "__main__":
