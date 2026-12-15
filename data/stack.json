@@ -74,6 +74,7 @@
     "omnipython-builds:modules/audiovorbis": "a firmware recipe for a module listed from audiodsp",
     "omnipython-builds:modules/icons": "a firmware recipe for a package listed on its own",
     "omnipython-builds:modules/library.py": "a firmware recipe",
+    "omnipython-builds:modules/romfs_manifest.py": "a firmware recipe helper that moves a manifest's Python to ROMFS",
     "omnipython-builds:modules/library_index.py": "a firmware recipe",
     "omnipython-builds:modules/library_modules.py": "a firmware recipe",
     "omnipython-builds:modules/left_out.py": "a firmware recipe",
@@ -89,6 +90,7 @@
     "omnipython-builds:modules/ulab": "fetched when firmware is built; its row points upstream",
     "apps:apps/__init__.py": "package marker",
     "apps:apps/manifest.py": "the apps' freeze manifest",
+    "apps:apps/app.schema.json": "the JSON schema every app.json follows",
     "apps:apps/package.json": "the omip package list for every app",
     "apps:apps/apps-init.json": "the omip package that installs the apps folder's __init__.py, which every app needs",
     "apps:apps/pyproject.toml": "the pip package for every app, with its own row",
@@ -122,9 +124,7 @@
     ".github": "our plumbing, so readers are never sent there",
     "apps.omnipython.org": "publishes the all-apps page; the apps it runs have their own rows"
   },
-  "retired": {
-    "app-watch": "Watch is now part of Clock."
-  },
+  "retired": {},
   "entries": [
     {"name": "OmniPython firmware", "group": "firmware", "does": "Build MicroPython-compatible and CircuitPython-compatible firmware with the C modules below compiled in, for boards, desktops and the browser.", "repo": "omnipython-builds", "path": "README.md", "get": ["clone"], "runs": "Boards, Desktop, Web"},
     {"name": "mcuctl", "group": "firmware", "does": "Move files, run code, open the REPL, install packages and flash firmware, from VS Code, a browser tab or a terminal.", "repo": "mcuctl", "path": "README.md", "get": ["pip:mcuctl"], "runs": "Desktop, Web"},
