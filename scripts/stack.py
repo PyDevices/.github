@@ -189,6 +189,7 @@ def check_tree(stack, root):
         if guide:
             repo, _, path = guide.rpartition(':')
             repo = repo or entry['repo']
+            path = path.partition('#')[0]
             guide_dir = checkout(root, repo)
             if os.path.isdir(guide_dir) and not holds_something(os.path.join(guide_dir, path)):
                 problems.append(f'{name}: guide {repo}/{path} is gone')

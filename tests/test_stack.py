@@ -95,6 +95,15 @@ class StackTests(unittest.TestCase):
         self.assertEqual(stack.check_tree(_data(), str(self.root)),
                          ["thing: one/lib/thing.py is gone"])
 
+    def test_a_guide_fragment_stays_in_the_link_only(self) -> None:
+        data = _data()
+        entry = data["entries"][0]
+        entry["guide"] = "guide.md#controls"
+        (self.root / "one/guide.md").write_text("## Controls")
+        self.assertEqual(stack.check_tree(data, str(self.root)), [])
+        self.assertEqual(stack.entry_link(entry),
+                         "https://github.com/PyDevices/one/blob/main/guide.md#controls")
+
     def test_a_dead_guide_fails(self) -> None:
         data = _data()
         data["entries"][0]["guide"] = "docs/thing.md"
