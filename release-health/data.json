@@ -6,9 +6,9 @@
   "prerelease": true,
   "pypi": "success",
   "repo": "mcuctl",
-  "run_url": "https://github.com/PyDevices/mcuctl/actions/runs/49311473462",
-  "updated": "2026-12-14 14:40 UTC",
-  "version": "0.3.1rc5"
+  "run_url": "https://github.com/PyDevices/mcuctl/actions/runs/49470432374",
+  "updated": "2026-12-15 05:23 UTC",
+  "version": "0.3.1rc6"
  },
  "omnipython": {
   "assets": "success",
@@ -17,9 +17,9 @@
   "prerelease": true,
   "pypi": "success",
   "repo": "omnipython",
-  "run_url": "https://github.com/PyDevices/omnipython/actions/runs/49425450377",
-  "updated": "2026-12-15 00:12 UTC",
-  "version": "0.9.1rc10"
+  "run_url": "https://github.com/PyDevices/omnipython/actions/runs/49450675212",
+  "updated": "2026-12-15 03:05 UTC",
+  "version": "0.9.1rc12"
  },
  "omnipython-airwindows": {
   "assets": "success",
@@ -39,9 +39,9 @@
   "prerelease": true,
   "pypi": "success",
   "repo": "apps",
-  "run_url": "https://github.com/PyDevices/apps/actions/runs/49430788612",
-  "updated": "2026-12-15 00:58 UTC",
-  "version": "0.2.1rc10"
+  "run_url": "https://github.com/PyDevices/apps/actions/runs/49465233537",
+  "updated": "2026-12-15 04:45 UTC",
+  "version": "0.2.1rc12"
  },
  "omnipython-audiodsp": {
   "assets": "success",
