@@ -6,4 +6,4 @@
 numpy==2.5.4
 # audioeffects and audioinstruments build on audiodsp's audiocomponent module,
 # so their API pages import it from here.
-omnipython-audiodsp==0.6.21rc4
+omnipython-audiodsp==0.6.21rc5
