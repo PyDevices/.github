@@ -147,7 +147,7 @@
         {
           "repo": "apps",
           "tag": "Apps",
-          "text": "Home, Watch and finished apps for music, cameras, the desk and the board, installed on a board with one omip line, and the libraries they share."
+          "text": "Home, Clock and finished apps for music, cameras, the desk and the board, installed on a board with one omip line, and the libraries they share."
         },
         {
           "repo": "pdwidgets",
@@ -1216,8 +1216,8 @@
     "tier_name": "App Hosts & Mobile",
     "theme_color": "var(--tier-4-purple)",
     "eyebrow": "apps",
-    "headline": "apps — Home, Watch and the apps they start.",
-    "description": "Finished apps for a board with a screen, or a desktop: Home and Watch to start them from, and apps for music, MIDI and audio, cameras and calls, the clock and the weather, remotes and the board itself, with the libraries they share. One omip line puts them all on a Wi-Fi board; pip puts them on a desktop.",
+    "headline": "apps — Home, Clock and the apps they start.",
+    "description": "Finished apps for a board with a screen, or a desktop: Home and Clock to start them from, and apps for music, MIDI and audio, cameras and calls, the clock and the weather, remotes and the board itself, with the libraries they share. One omip line puts them all on a Wi-Fi board; pip puts them on a desktop.",
     "hero_canvas": {
       "home": "watch",
       "width": 240,
