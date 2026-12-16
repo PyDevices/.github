@@ -316,8 +316,12 @@ def write_page(stack, root=BASE_DIR, page=None):
         return False
     with open(path, encoding='utf-8') as f:
         content = f.read()
-    with open(path, 'w', encoding='utf-8') as f:
+    # Write beside the page and rename over it, so a --stale check running at
+    # the same time reads the old page or the new one, never a half-written one.
+    tmp = path + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
         f.write(page_with_block(content, build_block(stack)))
+    os.replace(tmp, path)
     print(f'[OK] Stack page -> {os.path.relpath(path, root)}')
     return True
 
