@@ -226,6 +226,8 @@ def check_tree(stack, root, simpletest_allowlist):
         problem = check_simpletest(entry, root, simpletest_allowlist)
         if problem:
             problems.append(problem)
+        if 'simpletest' in entry and name in simpletest_allowlist:
+            problems.append(f'{name}: has a simpletest, so drop it from the allow-list')
         guide = entry.get('guide')
         if guide:
             repo, _, path = guide.rpartition(':')
@@ -234,6 +236,9 @@ def check_tree(stack, root, simpletest_allowlist):
             guide_dir = checkout(root, repo)
             if os.path.isdir(guide_dir) and not holds_something(os.path.join(guide_dir, path)):
                 problems.append(f'{name}: guide {repo}/{path} is gone')
+
+    for name in sorted(set(simpletest_allowlist) - names):
+        problems.append(f'{name}: in the simpletest allow-list but has no row')
 
     for rule in stack['scan']:
         found = scan_tree(root, rule)

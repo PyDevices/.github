@@ -68,7 +68,16 @@ class StackTests(unittest.TestCase):
         data = _data()
         data["entries"][0]["simpletest"] = "examples/missing.py"
         self.assertEqual(stack.check_tree(data, str(self.root), {"thing": "Shares another test"}),
-                         ["thing: simpletest one/examples/missing.py is gone"])
+                         ["thing: simpletest one/examples/missing.py is gone",
+                          "thing: has a simpletest, so drop it from the allow-list"])
+
+    def test_an_allowlisted_row_that_has_a_simpletest_fails(self) -> None:
+        self.assertEqual(stack.check_tree(_data(), str(self.root), {"thing": "Shares another test"}),
+                         ["thing: has a simpletest, so drop it from the allow-list"])
+
+    def test_an_allowlist_entry_with_no_row_fails(self) -> None:
+        self.assertEqual(stack.check_tree(_data(), str(self.root), {"gone": "Shares another test"}),
+                         ["gone: in the simpletest allow-list but has no row"])
 
     def test_a_simpletest_can_live_in_a_sibling_repo(self) -> None:
         data = _data()
