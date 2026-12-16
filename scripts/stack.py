@@ -9,7 +9,10 @@ With no arguments, rewrites the marker block in omnipython/docs/stack.md. The
 page's text outside the block is the omnipython repository's own.
 
 --check compares data/stack.json with sibling checkouts and fails on anything
-a repository holds that has no row, and on any row whose files are gone.
+a repository holds that has no row, any row whose files are gone, and any
+importable row without a simpletest path or a reason in the allow-list.
+A simpletest path is relative to the row's repo, or starts with 'repo:' if
+the example lives in another repository.
 --index-json and --repos-json add the mip index and the organization's
 repository list to the comparison; the stack-check workflow passes both.
 --stale also fails when the page differs from what the data renders.
@@ -20,9 +23,11 @@ import json
 import os
 import sys
 import tomllib
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 STACK_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'stack.json')
+SIMPLETEST_ALLOWLIST_PATH = Path(STACK_PATH).with_name('stack-simpletest-allowlist.json')
 PAGE = ('omnipython', 'docs/stack.md')
 START = '<!-- PYDEVICES-STACK: START -->'
 END = '<!-- PYDEVICES-STACK: END -->'
@@ -163,7 +168,40 @@ def scan_tree(root, rule):
     return found
 
 
-def check_tree(stack, root):
+def needs_simpletest(entry):
+    if entry['group'] == 'firmware':
+        # The board setup section also includes importable library modules.
+        return entry['path'].startswith('lib/') and entry['path'].endswith('.py')
+    return entry['group'] not in ('apps', 'project')
+
+
+def check_simpletest(entry, root, allowlist):
+    name = entry['name']
+    if 'simpletest' not in entry:
+        if needs_simpletest(entry) and not allowlist.get(name):
+            return f'{name}: no simpletest in data/stack.json or the allow-list'
+        return None
+
+    reference = entry['simpletest']
+    if not isinstance(reference, str) or not reference:
+        return f'{name}: invalid simpletest path {reference!r}'
+    repo, separator, path = reference.partition(':')
+    if not separator:
+        repo, path = entry['repo'], reference
+    relative = PurePosixPath(path)
+    if (not repo or repo in ('.', '..') or '/' in repo or '\\' in repo
+            or not path or relative.is_absolute() or '..' in relative.parts
+            or '\\' in path or PureWindowsPath(path).drive):
+        return f'{name}: invalid simpletest path {reference!r}'
+
+    repo_dir = Path(checkout(root, repo)).resolve()
+    file = repo_dir / relative
+    if not file.is_file() or not file.resolve().is_relative_to(repo_dir):
+        return f'{name}: simpletest {repo}/{path} is gone'
+    return None
+
+
+def check_tree(stack, root, simpletest_allowlist):
     """Every problem between the data and the checkouts under ``root``."""
     problems = []
     ids = {g['id'] for g in stack['groups']}
@@ -185,6 +223,9 @@ def check_tree(stack, root):
             if not holds_something(os.path.join(repo_dir, entry['path'])):
                 problems.append(f'{name}: {entry["repo"]}/{entry["path"]} is gone')
             listed.add(f'{entry["repo"]}:{entry["path"]}')
+        problem = check_simpletest(entry, root, simpletest_allowlist)
+        if problem:
+            problems.append(problem)
         guide = entry.get('guide')
         if guide:
             repo, _, path = guide.rpartition(':')
@@ -294,7 +335,8 @@ def main(argv=None):
         write_page(stack, args.root, args.page)
         return 0
 
-    problems = check_tree(stack, args.root)
+    with SIMPLETEST_ALLOWLIST_PATH.open(encoding='utf-8') as f:
+        problems = check_tree(stack, args.root, json.load(f))
     if args.index_json:
         with open(args.index_json, encoding='utf-8') as f:
             problems += check_index(stack, args.root, json.load(f))

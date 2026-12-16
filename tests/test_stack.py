@@ -31,6 +31,7 @@ def _data() -> dict:
         "entries": [{
             "name": "thing", "group": "a", "does": "Do it.", "repo": "one",
             "path": "lib/thing.py", "get": ["mip:thing", "clone"], "runs": "MP",
+            "simpletest": "examples/thing_simpletest.py",
         }],
     }
 
@@ -43,34 +44,63 @@ class StackTests(unittest.TestCase):
         self.lib.mkdir(parents=True)
         (self.lib / "thing.py").write_text("")
         (self.lib / "skip.py").write_text("")
+        examples = self.root / "one/examples"
+        examples.mkdir()
+        (examples / "thing_simpletest.py").touch()
         (self.root / "omnipython/drivers").mkdir(parents=True)
+        (self.root / "omnipython/examples").mkdir()
+        (self.root / "omnipython/examples/thing_simpletest.py").touch()
         (self.root / "omnipython/board_configs/desktop").mkdir(parents=True)
         (self.root / "omnipython/drivers/drivers.toml").write_text('[gt911]\nversion = "1"\n')
         (self.root / "omnipython/mip-split.toml").write_text('[bledev]\ntop-level = true\n')
 
     def test_a_listed_tree_passes(self) -> None:
-        self.assertEqual(stack.check_tree(_data(), str(self.root)), [])
+        self.assertEqual(stack.check_tree(_data(), str(self.root), {}), [])
+
+    def test_an_importable_row_needs_a_simpletest_or_an_allowlist_reason(self) -> None:
+        data = _data()
+        del data["entries"][0]["simpletest"]
+        self.assertEqual(stack.check_tree(data, str(self.root), {}),
+                         ["thing: no simpletest in data/stack.json or the allow-list"])
+        self.assertEqual(stack.check_tree(data, str(self.root), {"thing": "Shares another test"}), [])
+
+    def test_a_missing_simpletest_fails_even_for_an_allowlisted_row(self) -> None:
+        data = _data()
+        data["entries"][0]["simpletest"] = "examples/missing.py"
+        self.assertEqual(stack.check_tree(data, str(self.root), {"thing": "Shares another test"}),
+                         ["thing: simpletest one/examples/missing.py is gone"])
+
+    def test_a_simpletest_can_live_in_a_sibling_repo(self) -> None:
+        data = _data()
+        data["entries"][0]["simpletest"] = "omnipython:examples/thing_simpletest.py"
+        self.assertEqual(stack.check_tree(data, str(self.root), {}), [])
+
+    def test_a_simpletest_path_cannot_leave_its_repo(self) -> None:
+        data = _data()
+        data["entries"][0]["simpletest"] = "../omnipython/examples/thing_simpletest.py"
+        self.assertEqual(stack.check_tree(data, str(self.root), {}),
+                         ["thing: invalid simpletest path '../omnipython/examples/thing_simpletest.py'"])
 
     def test_a_new_module_without_a_row_fails(self) -> None:
         (self.lib / "new.py").write_text("")
-        self.assertEqual(stack.check_tree(_data(), str(self.root)),
+        self.assertEqual(stack.check_tree(_data(), str(self.root), {}),
                          ["one:lib/new.py has no row in data/stack.json"])
 
     def test_a_new_package_folder_without_a_row_fails(self) -> None:
         (self.lib / "newpkg").mkdir()
         (self.lib / "newpkg/__init__.py").write_text("")
         self.assertIn("one:lib/newpkg has no row in data/stack.json",
-                      stack.check_tree(_data(), str(self.root)))
+                      stack.check_tree(_data(), str(self.root), {}))
 
     def test_what_a_removed_package_leaves_behind_is_not_a_module(self) -> None:
         (self.lib / "gone/.ruff_cache").mkdir(parents=True)
         (self.lib / "gone/__pycache__").mkdir()
-        self.assertEqual(stack.check_tree(_data(), str(self.root)), [])
+        self.assertEqual(stack.check_tree(_data(), str(self.root), {}), [])
 
     def test_a_package_folder_holding_only_bytecode_a_level_down_is_not_a_module(self) -> None:
         (self.lib / "gone/gone/__pycache__").mkdir(parents=True)
         (self.lib / "gone/gone/__pycache__/x.cpython-314.pyc").write_text("")
-        self.assertEqual(stack.check_tree(_data(), str(self.root)), [])
+        self.assertEqual(stack.check_tree(_data(), str(self.root), {}), [])
 
     def test_a_row_whose_folder_holds_only_bytecode_is_gone(self) -> None:
         data = _data()
@@ -78,21 +108,21 @@ class StackTests(unittest.TestCase):
         (self.lib / "pkg/pkg/__pycache__").mkdir(parents=True)
         (self.lib / "pkg/pkg/__pycache__/x.pyc").write_text("")
         (self.lib / "thing.py").unlink()
-        self.assertIn("thing: one/lib/pkg is gone", stack.check_tree(data, str(self.root)))
+        self.assertIn("thing: one/lib/pkg is gone", stack.check_tree(data, str(self.root), {}))
 
     def test_a_type_stub_beside_its_module_is_that_module(self) -> None:
         (self.lib / "thing.pyi").write_text("")
         (self.lib / "skip.pyi").write_text("")
-        self.assertEqual(stack.check_tree(_data(), str(self.root)), [])
+        self.assertEqual(stack.check_tree(_data(), str(self.root), {}), [])
 
     def test_a_type_stub_with_no_module_fails(self) -> None:
         (self.lib / "stray.pyi").write_text("")
-        self.assertEqual(stack.check_tree(_data(), str(self.root)),
+        self.assertEqual(stack.check_tree(_data(), str(self.root), {}),
                          ["one:lib/stray.pyi has no row in data/stack.json"])
 
     def test_a_removed_module_fails(self) -> None:
         (self.lib / "thing.py").unlink()
-        self.assertEqual(stack.check_tree(_data(), str(self.root)),
+        self.assertEqual(stack.check_tree(_data(), str(self.root), {}),
                          ["thing: one/lib/thing.py is gone"])
 
     def test_a_guide_fragment_stays_in_the_link_only(self) -> None:
@@ -100,14 +130,14 @@ class StackTests(unittest.TestCase):
         entry = data["entries"][0]
         entry["guide"] = "guide.md#controls"
         (self.root / "one/guide.md").write_text("## Controls")
-        self.assertEqual(stack.check_tree(data, str(self.root)), [])
+        self.assertEqual(stack.check_tree(data, str(self.root), {}), [])
         self.assertEqual(stack.entry_link(entry),
                          "https://github.com/PyDevices/one/blob/main/guide.md#controls")
 
     def test_a_dead_guide_fails(self) -> None:
         data = _data()
         data["entries"][0]["guide"] = "docs/thing.md"
-        self.assertEqual(stack.check_tree(data, str(self.root)),
+        self.assertEqual(stack.check_tree(data, str(self.root), {}),
                          ["thing: guide one/docs/thing.md is gone"])
 
     def test_the_index_and_the_rows_must_agree(self) -> None:
