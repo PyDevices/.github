@@ -22,7 +22,6 @@
   "jpegio for CPython": "Shares the jpegio C module’s simpletest.",
   "jupyter.py": "No standalone simpletest for this host tool, shim or template.",
   "lite-assistant": "No simpletest yet.",
-  "machine for CircuitPython": "No standalone simpletest for this driver or driver group.",
   "machine on a PC": "No standalone simpletest for this driver or driver group.",
   "micropython shim": "No standalone simpletest for this host tool, shim or template.",
   "mpvst": "No simpletest yet.",

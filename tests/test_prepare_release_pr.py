@@ -211,3 +211,75 @@ class WriteChangelogTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def workflow_step(name):
+    text = PREPARE_WORKFLOW.read_text(encoding="utf-8")
+    block = text[text.index(f"- name: {name}"):]
+    begin = block.index("run: |\n") + len("run: |\n")
+    end = block.find("\n\n      - name:", begin)
+    return textwrap.dedent(block[begin:end if end != -1 else None])
+
+
+class PrepareHooksTests(unittest.TestCase):
+    def run_steps(self, write="true", changelog="true", command=""):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            def git(*args):
+                return subprocess.run(["git", "-C", str(root), *args], check=True,
+                                      capture_output=True, text=True).stdout
+            git("init", "-q", "-b", "main")
+            git("config", "user.name", "Test")
+            git("config", "user.email", "test@example.invalid")
+            (root / "tracked.txt").write_text("old\n", encoding="utf-8")
+            git("add", "tracked.txt")
+            git("commit", "-qm", "first")
+            env = os.environ.copy()
+            env.update({"V": VERSION, "CHANGELOG": "CHANGELOG.md",
+                        "BULLETS": str(root / "bullets"),
+                        "WRITE_VERSION_FILE": write, "UPDATE_CHANGELOG": changelog,
+                        "PREPARE_COMMAND": command})
+            prep = subprocess.run(["bash", "-e", "-c", workflow_step("Write VERSION and CHANGELOG")],
+                                  cwd=root, env=env, capture_output=True, text=True, check=False)
+            if prep.returncode:
+                return prep, {}, ""
+            # Stop before commit and network calls; exercise the real staging code.
+            shell = workflow_step("Open the release PR").split('git commit -m')[0]
+            stage = subprocess.run(["bash", "-e", "-c", shell], cwd=root, env=env,
+                                   capture_output=True, text=True, check=False)
+            files = {p.name: p.read_text(encoding="utf-8") for p in root.iterdir() if p.is_file()}
+            return stage, files, git("diff", "--cached", "--name-only")
+
+    def test_input_defaults_and_default_pr_body_are_preserved(self):
+        text = PREPARE_WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn('write-version-file:\n        description:', text)
+        self.assertIn('update-changelog:\n        description:', text)
+        self.assertIn('prepare-command:\n        description:', text)
+        self.assertIn("Merging tags the version in VERSION and publishes it.", text)
+        self.assertIn('Merging tags v%s and publishes it.', text)
+
+    def test_defaults_write_and_stage_both_files(self):
+        result, files, staged = self.run_steps()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(files["VERSION"], VERSION + "\n")
+        self.assertIn("## v" + VERSION, files["CHANGELOG.md"])
+        self.assertEqual(staged.splitlines(), ["CHANGELOG.md", "VERSION"])
+
+    def test_command_runs_after_default_files_and_stages_tracked_changes(self):
+        result, files, staged = self.run_steps(command='test -f VERSION && test -f CHANGELOG.md && printf "%s\\n" "$RELEASE_VERSION" > tracked.txt')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(files["tracked.txt"], VERSION + "\n")
+        self.assertEqual(staged.splitlines(), ["CHANGELOG.md", "VERSION", "tracked.txt"])
+
+    def test_command_alone_stages_tracked_changes(self):
+        result, files, staged = self.run_steps("false", "false", 'printf "%s\\n" "$RELEASE_VERSION" > tracked.txt')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("VERSION", files)
+        self.assertNotIn("CHANGELOG.md", files)
+        self.assertEqual(files["tracked.txt"], VERSION + "\n")
+        self.assertEqual(staged.splitlines(), ["tracked.txt"])
+
+    def test_empty_diff_is_refused(self):
+        result, _, _ = self.run_steps("false", "false", ":")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("nothing", (result.stdout + result.stderr).lower())
