@@ -18,6 +18,7 @@
   "android-runner": "No standalone simpletest for this host tool, shim or template.",
   "android-template": "No standalone simpletest for this host tool, shim or template.",
   "android.py": "No standalone simpletest for this host tool, shim or template.",
+  "gifio for CPython": "Shares the gifio C module’s simpletest.",
   "jpegio for CPython": "Shares the jpegio C module’s simpletest.",
   "jupyter.py": "No standalone simpletest for this host tool, shim or template.",
   "lite-assistant": "No simpletest yet.",
