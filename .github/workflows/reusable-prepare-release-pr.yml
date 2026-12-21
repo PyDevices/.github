@@ -14,6 +14,18 @@ on:
         description: Release version X.Y.Z[{a|b|rc}N|.devN]; empty = a SUGGESTED highest-tag+1-patch value the reviewer is expected to confirm or overwrite in the PR
         default: ""
         type: string
+      write-version-file:
+        description: Write the release version to VERSION
+        type: boolean
+        default: true
+      update-changelog:
+        description: Add the release section to CHANGELOG.md
+        type: boolean
+        default: true
+      prepare-command:
+        description: Shell command to prepare additional tracked files
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -62,8 +74,14 @@ jobs:
           V: ${{ steps.version.outputs.version }}
           CHANGELOG: CHANGELOG.md
           BULLETS: /tmp/bullets.md
+          WRITE_VERSION_FILE: ${{ inputs.write-version-file }}
+          UPDATE_CHANGELOG: ${{ inputs.update-changelog }}
+          PREPARE_COMMAND: ${{ inputs.prepare-command }}
         run: |
-          printf '%s\n' "$V" > VERSION
+          if [[ "$WRITE_VERSION_FILE" == "true" ]]; then
+            printf '%s\n' "$V" > VERSION
+          fi
+          if [[ "$UPDATE_CHANGELOG" == "true" ]]; then
           LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || true)
           RANGE=()
           [[ -n "$LAST_TAG" ]] && RANGE=("$LAST_TAG..HEAD")
@@ -136,19 +154,36 @@ jobs:
           with open(changelog, "w", encoding="utf-8") as handle:
               handle.write("\n".join(lines).rstrip("\n") + "\n")
           PY
+          fi
+          if [[ -n "$PREPARE_COMMAND" ]]; then
+            RELEASE_VERSION="$V" bash -euo pipefail -c "$PREPARE_COMMAND"
+          fi
 
       - name: Open the release PR
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           V: ${{ steps.version.outputs.version }}
+          WRITE_VERSION_FILE: ${{ inputs.write-version-file }}
+          UPDATE_CHANGELOG: ${{ inputs.update-changelog }}
+          PREPARE_COMMAND: ${{ inputs.prepare-command }}
         run: |
           BRANCH="release/v$V"
           git config user.name "pydevices-release-automation[bot]"
           git config user.email "pydevices-release-automation[bot]@users.noreply.github.com"
           git checkout -b "$BRANCH"
-          git add VERSION CHANGELOG.md
+          [[ "$WRITE_VERSION_FILE" == "true" ]] && git add -- VERSION
+          [[ "$UPDATE_CHANGELOG" == "true" ]] && git add -- CHANGELOG.md
+          if [[ -n "$PREPARE_COMMAND" ]]; then git add -u; fi
+          if git diff --cached --quiet; then
+            echo "::error::Nothing was staged for the release PR." >&2
+            exit 1
+          fi
           git commit -m "Release $V"
           git push -f origin "$BRANCH"
-          gh pr create --head "$BRANCH" --title "Release $V" --body \
-            "$(printf 'Release %s: sets VERSION and adds this release'"'"'s CHANGELOG section.\n\nMerging tags the version in VERSION and publishes it. Closing publishes nothing.' "$V")" \
+          if [[ "$WRITE_VERSION_FILE" == "true" && "$UPDATE_CHANGELOG" == "true" && -z "$PREPARE_COMMAND" ]]; then
+            BODY=$(printf 'Release %s: sets VERSION and adds this release'"'"'s CHANGELOG section.\n\nMerging tags the version in VERSION and publishes it. Closing publishes nothing.' "$V")
+          else
+            BODY=$(printf 'Release %s.\n\nMerging tags v%s and publishes it. Closing publishes nothing.' "$V" "$V")
+          fi
+          gh pr create --head "$BRANCH" --title "Release $V" --body "$BODY" \
             || gh pr edit "$BRANCH" --title "Release $V"

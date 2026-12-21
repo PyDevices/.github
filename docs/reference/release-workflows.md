@@ -26,6 +26,34 @@ package names on the library index don't. `omnipython` and
 `omnipython-desktop` keep the same name in both. `mcuctl` also publishes its VS Code extension with `publish-vsix.yml`,
 outside this chain.
 
+## Preparing and tagging a release
+
+`reusable-prepare-release-pr.yml` accepts these optional inputs:
+
+| Input | Default | Meaning |
+|---|---|---|
+| `version` | empty | Release version; empty suggests the next patch version |
+| `write-version-file` | `true` | Write the version to `VERSION` and stage it |
+| `update-changelog` | `true` | Add or convert the release section in `CHANGELOG.md` and stage it |
+| `prepare-command` | empty | Run a shell command in the repository root after those updates, with `RELEASE_VERSION` set; stage all modified tracked files |
+
+The preparation fails if no changes are staged. New files made by the command
+are not staged unless they are `VERSION` or `CHANGELOG.md` and the matching
+input is enabled.
+
+`reusable-tag-on-release-merge.yml` accepts these optional inputs:
+
+| Input | Default | Meaning |
+|---|---|---|
+| `version-file` | `VERSION` | Plain-text version file, or a `.json` file with a top-level string `version` |
+| `release` | empty | Manual recovery: version or commit SHA; empty uses the current version |
+| `dry-run` | `false` | Manual recovery: report the version and commit without tagging |
+
+On a push, a change to the file tags a release only if its version changed.
+Manual recovery finds the first commit in the current run of that version on
+the default branch's first-parent history. Callers must trigger the workflow
+when their chosen version file changes.
+
 ## Inputs of `reusable-publish-release-packages.yml`
 
 | Input | Meaning |
