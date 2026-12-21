@@ -39,6 +39,10 @@ on:
         type: boolean
         required: false
         default: false
+      version-file:
+        description: File containing the release version (plain text or JSON)
+        type: string
+        default: "VERSION"
 
 permissions:
   contents: read
@@ -55,11 +59,27 @@ jobs:
       - name: Detect a VERSION change
         id: detect
         if: github.event_name != 'workflow_dispatch'
+        env:
+          VERSION_FILE: ${{ inputs.version-file }}
         run: |
-          if git diff --quiet HEAD^ HEAD -- VERSION 2>/dev/null; then
+          VERSION_FILE=${VERSION_FILE:-VERSION}
+          read_version() {
+            if [[ "$VERSION_FILE" == *.json ]]; then
+              python3 -c 'import json, sys; v = json.load(sys.stdin)["version"]; assert isinstance(v, str), "version must be a string"; print(v)'
+            else
+              tr -d '[:space:]'
+            fi
+          }
+          if git rev-parse --verify HEAD^ >/dev/null 2>&1 && git diff --quiet HEAD^ HEAD -- "$VERSION_FILE"; then
             echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          V=$(tr -d '[:space:]' < VERSION)
+          V=$(read_version < "$VERSION_FILE") || { echo "::error::Cannot read version from $VERSION_FILE; refusing to tag."; exit 1; }
+          if git cat-file -e "HEAD^:$VERSION_FILE" 2>/dev/null; then
+            PREVIOUS=$(git show "HEAD^:$VERSION_FILE" | read_version) || PREVIOUS=""
+            if [[ "$V" == "$PREVIOUS" ]]; then
+              echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          fi
           # VERSION is tagged verbatim, and any string that is a legal git ref
           # would become a tag and a GitHub Release. Versions are named by hand
           # everywhere in this org, so a placeholder sitting in VERSION between
@@ -68,7 +88,7 @@ jobs:
           # using the same grammar the prepare-release PR and the publish chain
           # accept (.github#32).
           if [[ ! "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+((a|b|rc)[0-9]+|\.dev[0-9]+)?$ ]]; then
-            echo "::error::VERSION is '$V', not a release version X.Y.Z[{a|b|rc}N|.devN]; refusing to tag."
+            echo "::error::$VERSION_FILE is '$V', not a release version X.Y.Z[{a|b|rc}N|.devN]; refusing to tag."
             exit 1
           fi
           if git rev-parse -q --verify "refs/tags/v$V" >/dev/null; then
@@ -85,8 +105,17 @@ jobs:
           RELEASE: ${{ inputs.release }}
           DRY_RUN: ${{ inputs.dry-run }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          VERSION_FILE: ${{ inputs.version-file }}
         run: |
           set -eu
+          VERSION_FILE=${VERSION_FILE:-VERSION}
+          read_version() {
+            if [[ "$VERSION_FILE" == *.json ]]; then
+              python3 -c 'import json, sys; v = json.load(sys.stdin)["version"]; assert isinstance(v, str), "version must be a string"; print(v)'
+            else
+              tr -d '[:space:]'
+            fi
+          }
           GRAMMAR='^[0-9]+\.[0-9]+\.[0-9]+((a|b|rc)[0-9]+|\.dev[0-9]+)?$'
           if [ "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]; then
             echo "::error::Run this on $DEFAULT_BRANCH, not $GITHUB_REF; refusing to tag."
@@ -95,7 +124,7 @@ jobs:
           R=$(printf %s "$RELEASE" | tr -d '[:space:]')
           WANT_SHA=""
           if [ -z "$R" ]; then
-            V=$(tr -d '[:space:]' < VERSION)
+            V=$(read_version < "$VERSION_FILE") || { echo "::error::Cannot read version from $VERSION_FILE; refusing to tag."; exit 1; }
           elif [[ "$R" =~ $GRAMMAR ]]; then
             V=$R
           elif [[ "$R" =~ ^[0-9a-fA-F]{7,40}$ ]]; then
@@ -105,14 +134,14 @@ jobs:
               echo "::error::$WANT_SHA is not on $DEFAULT_BRANCH; refusing to tag."
               exit 1
             fi
-            V=$(git show "$WANT_SHA:VERSION" | tr -d '[:space:]')
+            V=$(git show "$WANT_SHA:$VERSION_FILE" | read_version) || { echo "::error::Cannot read version from $VERSION_FILE; refusing to tag."; exit 1; }
           else
             echo "::error::'$R' is neither a release version nor a commit SHA; refusing to tag."
             exit 1
           fi
           # Same grammar as the push path: a placeholder is not a release.
           if [[ ! "$V" =~ $GRAMMAR ]]; then
-            echo "::error::VERSION is '$V', not a release version X.Y.Z[{a|b|rc}N|.devN]; refusing to tag."
+            echo "::error::$VERSION_FILE is '$V', not a release version X.Y.Z[{a|b|rc}N|.devN]; refusing to tag."
             exit 1
           fi
           if git rev-parse -q --verify "refs/tags/v$V" >/dev/null; then
@@ -123,19 +152,19 @@ jobs:
           # oldest of a run of commits that leave it there): what the push
           # run would have tagged.
           SHA=""
-          for C in $(git log --first-parent --format=%H -- VERSION); do
-            if [ "$(git show "$C:VERSION" | tr -d '[:space:]')" = "$V" ]; then
+          for C in $(git log --first-parent --format=%H -- "$VERSION_FILE"); do
+            if [ "$(git show "$C:$VERSION_FILE" 2>/dev/null | read_version 2>/dev/null || true)" = "$V" ]; then
               SHA=$C
             elif [ -n "$SHA" ]; then
               break
             fi
           done
           if [ -z "$SHA" ]; then
-            echo "::error::No commit on $DEFAULT_BRANCH sets VERSION to $V; refusing to tag."
+            echo "::error::No commit on $DEFAULT_BRANCH sets $VERSION_FILE to $V; refusing to tag."
             exit 1
           fi
           if [ -n "$WANT_SHA" ] && [ "$WANT_SHA" != "$SHA" ]; then
-            echo "::error::$WANT_SHA is not the commit that set VERSION to $V; that is $SHA; refusing to tag."
+            echo "::error::$WANT_SHA is not the commit that set $VERSION_FILE to $V; that is $SHA; refusing to tag."
             exit 1
           fi
           if [ "$DRY_RUN" = "true" ]; then

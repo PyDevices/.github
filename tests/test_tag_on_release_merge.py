@@ -330,3 +330,67 @@ class WorkflowShapeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class JsonVersionTests(unittest.TestCase):
+    assert_tags = ManualReleaseTests.assert_tags
+    def run_json(self, previous, current, *, manual=False, release="", dry_run="false"):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            git(root, "init", "-q", "-b", "main")
+            git(root, "config", "user.email", "test@example.invalid")
+            git(root, "config", "user.name", "Test")
+            shas = []
+            for content in (previous, current, current.replace('"deps": 1', '"deps": 2')):
+                (root / "package.json").write_text(content, encoding="utf-8")
+                git(root, "add", "package.json")
+                git(root, "commit", "-q", "--allow-empty", "-m", "change")
+                shas.append(subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
+                                           check=True, capture_output=True, text=True).stdout.strip())
+            if not manual:
+                git(root, "reset", "--hard", "-q", "HEAD^")
+            output = root / "github_output"
+            output.touch()
+            env = {"PATH": "/usr/bin:/bin", "GITHUB_OUTPUT": str(output),
+                   "VERSION_FILE": "package.json", "GITHUB_REF": "refs/heads/main",
+                   "DEFAULT_BRANCH": "main", "RELEASE": release(shas) if callable(release) else release,
+                   "DRY_RUN": dry_run}
+            shell = manual_step_shell() if manual else detect_step_shell()
+            result = subprocess.run(["bash", "-e", "-c", shell], cwd=root, env=env,
+                                    capture_output=True, text=True, check=False)
+            result.github_output = output.read_text(encoding="utf-8")
+            return result, shas
+
+    def test_changed_version_on_push(self):
+        result, _ = self.run_json('{"version": "0.1.0"}', '{"version": "0.2.0", "deps": 1}')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("version=0.2.0", result.github_output)
+
+    def test_dependency_only_change_on_push(self):
+        result, _ = self.run_json('{"version": "0.2.0", "deps": 0}', '{"version": "0.2.0", "deps": 1}')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("changed=false", result.github_output)
+
+    def test_invalid_version_on_push(self):
+        result, _ = self.run_json('{"version": "0.1.0"}', '{"version": "placeholder", "deps": 1}')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("refusing to tag", result.stdout + result.stderr)
+
+    def test_missing_or_non_string_json_version_is_refused(self):
+        for current in ('{}', '{"version": 123}', '{broken'):
+            with self.subTest(current=current):
+                result, _ = self.run_json('{"version": "0.1.0"}', current)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("package.json", result.stdout + result.stderr)
+                self.assertNotIn("changed=true", result.github_output)
+
+    def test_manual_blank_version_sha_and_dry_run(self):
+        for release, dry in (("", "false"), ("0.2.0", "false"), (lambda s: s[1], "false"), ("", "true")):
+            with self.subTest(release=release, dry=dry):
+                result, shas = self.run_json('{"version": "0.1.0"}', '{"version": "0.2.0", "deps": 1}', manual=True, release=release, dry_run=dry)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                if dry == "true":
+                    self.assertIn(f"would tag v0.2.0 at {shas[1]}", result.stdout)
+                    self.assertIn("changed=false", result.github_output)
+                else:
+                    self.assert_tags(result, "0.2.0", shas[1])
