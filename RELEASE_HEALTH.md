@@ -14,5 +14,5 @@ Latest publish run per distribution, reported by the publishing workflow's repor
 | [omnipython-lvgl](https://github.com/PyDevices/omnipython-lvgl/actions/runs/49664172268) | 9.6.4.dev3 (pre) | OK | -- | OK | 2026-12-15 23:50 UTC |
 | [omnipython-palettes](https://github.com/PyDevices/omnipython/actions/runs/49337525700) | 0.1.1rc1 (pre) | OK | OK | OK | 2026-12-14 16:40 UTC |
 | [omnipython-pdwidgets](https://github.com/PyDevices/omnipython/actions/runs/49337533992) | 0.0.27rc1 (pre) | OK | OK | OK | 2026-12-14 16:40 UTC |
-| [omnipython-pygraphics](https://github.com/PyDevices/pygraphics/actions/runs/50891497226) | 0.3.1rc3 (pre) | OK | OK | pending | 2026-12-21 20:30 UTC |
+| [omnipython-pygraphics](https://github.com/PyDevices/pygraphics/actions/runs/50891497226) | 0.3.1rc3 (pre) | OK | OK | OK | 2026-12-21 20:32 UTC |
 | [pydevices](https://github.com/PyDevices/pydevices/actions/runs/43800043072) | 0.8.0.dev21 (pre) | OK | OK | -- | 2026-11-16 03:46 UTC |
