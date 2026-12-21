@@ -50,6 +50,7 @@
   "not_listed": {
     "omnipython:packages/usb": "a folder of packages, each with its own row",
     "omnipython:packages/appdev": "the install manifest for lib/appdev, listed from lib/",
+    "omnipython:packages/alarm": "the install manifest for lib/alarm.py, listed from lib/",
     "omnipython:packages/audiodev": "the install manifest for lib/audiodev, listed from lib/",
     "omnipython:packages/bledev": "the install manifest for lib/bledev, listed from lib/",
     "omnipython:packages/boarddev": "the install manifest for lib/boarddev.py, listed from lib/",
@@ -138,6 +139,7 @@
     {"name": "omnipython", "group": "firmware", "does": "Install the core libraries together: displays, apps, timers, audio, networking, board setup and links between devices. Each is also a package of its own, for a board with less room.", "repo": "omnipython", "path": "lib", "guide": "docs/modules.md", "get": ["mip:omnipython", "pip:omnipython", "firmware"], "runs": "Stock MP, CP, Desktop, Web, Android"},
     {"name": "omnipython-stock", "group": "firmware", "does": "Install the libraries that run on stock MicroPython or CircuitPython firmware in one line, at their newest.", "repo": "omnipython", "path": "packages/omnipython-stock", "get": ["githubomip"], "runs": "Stock MP, CP"},
     {"name": "boarddev", "group": "firmware", "does": "Bring up a board's extra devices, such as its camera or sensors, only when you ask for them.", "repo": "omnipython", "path": "lib/boarddev.py", "guide": "docs/boards/board-contract.md", "get": ["mip:boarddev", "pip:omnipython", "firmware"], "runs": "Stock MP, CP, Desktop, Web, Android", "simpletest": "examples/boarddev_simpletest.py"},
+    {"name": "alarm", "group": "firmware", "does": "Put the board to sleep, light or deep, until a time or a pin wakes it, with CircuitPython's `alarm` on MicroPython.", "repo": "omnipython", "path": "lib/alarm.py", "guide": "docs/guides/sleep-and-wake.md", "get": ["mip:alarm", "firmware"], "runs": "MP", "simpletest": "examples/alarm_simpletest.py"},
 
     {"name": "displaydev", "group": "display", "does": "Drive any display with one API, from an SPI panel on a board to a window on a desktop.", "repo": "omnipython", "path": "lib/displaydev", "guide": "docs/guides/displays.md", "get": ["mip:displaydev", "pip:omnipython", "firmware"], "runs": "Stock MP, CP, Desktop, Web, Android", "simpletest": "examples/displaydev_simpletest.py"},
     {"name": "RemoteDisplay", "group": "display", "does": "Show a board's screen in a browser and use it from there, or give a board with no screen one; VLC can watch it too.", "repo": "omnipython", "path": "lib/displaydev/remotedisplay.py", "guide": "docs/guides/show-a-display-in-a-browser.md", "get": ["mip:displaydev", "pip:omnipython"], "runs": "Stock MP, CP, Desktop", "simpletest": "examples/remotedisplay_simpletest.py"},
