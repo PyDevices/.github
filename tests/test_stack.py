@@ -6,7 +6,9 @@
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import json
 import shutil
 import sys
@@ -193,6 +195,20 @@ class StackTests(unittest.TestCase):
         page = f"# Title\n\n{stack.START}\nold\n{stack.END}\n\nFooter\n"
         out = stack.page_with_block(page, "new")
         self.assertEqual(out, "# Title\n\nnew\n\nFooter\n")
+
+    def test_stale_without_check_refuses_and_leaves_the_page_alone(self) -> None:
+        page = self.root / "page.md"
+        page.write_text(f"{stack.START}\nold\n{stack.END}\n", encoding="utf-8")
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as raised:
+            stack.main(["--stale", "--page", str(page)])
+        self.assertEqual(raised.exception.code, 2)
+        self.assertIn("--stale only compares the page with --check", err.getvalue())
+        self.assertEqual(page.read_text(encoding="utf-8"), f"{stack.START}\nold\n{stack.END}\n")
+
+    def test_stale_with_check_still_parses(self) -> None:
+        args = stack.parse_args(["--check", "--stale"])
+        self.assertTrue(args.check and args.stale)
 
     def test_the_real_data_is_well_formed(self) -> None:
         data = json.loads((REPO / "data/stack.json").read_text(encoding="utf-8"))
