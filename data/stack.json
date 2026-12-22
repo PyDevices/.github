@@ -297,7 +297,7 @@
     {"name": "Infrared", "group": "drivers", "does": "Send and receive NEC remote-control codes.", "repo": "omnipython", "path": "drivers/ir", "get": ["chipmip"], "runs": "MP, CP"},
     {"name": "Joysticks", "group": "drivers", "does": "Read a GPIO joystick.", "repo": "omnipython", "path": "drivers/joystick", "get": ["clone"], "runs": "MP"},
     {"name": "LEDs", "group": "drivers", "does": "Light DotStar LEDs.", "repo": "omnipython", "path": "drivers/led", "get": ["clone"], "runs": "MP"},
-    {"name": "Power", "group": "drivers", "does": "Manage an AXP2101 PMU, or read a battery through a resistor divider.", "repo": "omnipython", "path": "drivers/power", "get": ["chipmip"], "runs": "MP, CP"},
+    {"name": "Power", "group": "drivers", "does": "Manage an AXP2101 PMU, read a battery through a resistor divider, or read charge and voltage from a BQ27220, MAX17048 or LC709203F fuel gauge.", "repo": "omnipython", "path": "drivers/power", "get": ["chipmip"], "runs": "MP, CP"},
     {"name": "Radios", "group": "drivers", "does": "Use an SX1262 radio.", "repo": "omnipython", "path": "drivers/radio", "get": ["chipmip"], "runs": "MP, CP"},
     {"name": "Real-time clocks", "group": "drivers", "does": "Keep time with a PCF8563.", "repo": "omnipython", "path": "drivers/rtc", "get": ["chipmip"], "runs": "MP, CP"},
     {"name": "Storage", "group": "drivers", "does": "Read SD cards on an nRF52.", "repo": "omnipython", "path": "drivers/storage", "get": ["clone"], "runs": "MP"},
