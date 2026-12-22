@@ -129,7 +129,7 @@
     ".github": "our plumbing, so readers are never sent there",
     "apps.omnipython.org": "publishes the all-apps page; the apps it runs have their own rows"
   },
-  "retired": {"app-mp3": "Media Player replaces MP3 player. The package remains in the index until the next apps release."},
+  "retired": {},
   "entries": [
     {"name": "OmniPython firmware", "group": "firmware", "does": "Build MicroPython-compatible and CircuitPython-compatible firmware with the C modules below compiled in, for boards, desktops and the browser.", "repo": "omnipython-builds", "path": "README.md", "get": ["clone"], "runs": "Boards, Desktop, Web"},
     {"name": "mcuctl", "group": "firmware", "does": "Move files, run code, open the REPL, install packages and flash firmware, from VS Code, a browser tab or a terminal.", "repo": "mcuctl", "path": "README.md", "get": ["pip:mcuctl"], "runs": "Desktop, Web"},
@@ -338,7 +338,7 @@
     {"name": "Backline in a web page", "group": "apps", "does": "Run Backline's drum machine in a browser tab, as the box itself or as the desk for a board, with Web Bluetooth and WebSerial.", "repo": "apps", "path": "programs/backline-web", "get": ["clone"], "runs": "Web"},
     {"name": "Stompbox", "group": "apps", "does": "Play a live input through one audioeffects effect, drawn as a large pedal with a bypass footswitch.", "repo": "apps", "path": "apps/stompbox", "get": ["appmip", "mip:app-stompbox", "clone"], "runs": "OmniPython MP on ESP32-P4 touch board, with `audioeffects`"},
     {"name": "MultiFX", "group": "apps", "does": "Play a guitar or WAV clip through an Airwindows effect, with its knobs on screen.", "repo": "apps", "path": "apps/multifx", "get": ["appmip", "mip:app-multifx", "clone"], "runs": "OmniPython MP on ESP32-P4 touch board, with `audioairwindows`"},
-    {"name": "Media Player", "group": "apps", "does": "Browse local music and pictures, then see what is playing, its spectrum and the queue.", "repo": "apps", "path": "apps/mediaplayer", "get": ["appmip", "clone"], "runs": "OmniPython Desktop"},
+    {"name": "MP3 player", "group": "apps", "does": "Play the songs on an SD card, with a spectrum.", "repo": "apps", "path": "apps/mp3", "get": ["appmip", "mip:app-mp3", "clone"], "runs": "OmniPython MP on ESP32-P4 touch board"},
     {"name": "Sound card", "group": "apps", "does": "Make the board a USB speaker for a computer, with a spectrum of what plays.", "repo": "apps", "path": "apps/card", "get": ["appmip", "mip:app-card", "clone"], "runs": "OmniPython MP on ESP32-P4 touch board"},
     {"name": "Spotify", "group": "apps", "does": "Make the board a Spotify Connect receiver, with the screen as its remote.", "repo": "apps", "path": "apps/spotify", "get": ["appmip", "mip:app-spotify", "clone"], "runs": "OmniPython MP, Desktop, Web"},
     {"name": "Link", "group": "apps", "does": "Talk, listen and share pictures with another device: a walkie-talkie, an intercom, a baby monitor, a doorbell, a videophone or a camera to watch.", "repo": "apps", "path": "apps/link", "guide": "omnipython:docs/guides/medialink.md", "get": ["appmip", "mip:app-link", "clone"], "runs": "OmniPython MP on touch boards"},
