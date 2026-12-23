@@ -4,10 +4,10 @@
   "distribution": "mcuctl",
   "mip": "skipped",
   "prerelease": true,
-  "pypi": "pending",
+  "pypi": "success",
   "repo": "mcuctl",
   "run_url": "https://github.com/PyDevices/mcuctl/actions/runs/51297219523",
-  "updated": "2026-12-23 09:25 UTC",
+  "updated": "2026-12-23 09:26 UTC",
   "version": "0.3.1rc20"
  },
  "omnipython": {
