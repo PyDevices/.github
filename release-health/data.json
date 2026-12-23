@@ -37,11 +37,11 @@
   "distribution": "omnipython-applibs",
   "mip": "success",
   "prerelease": true,
-  "pypi": "success",
+  "pypi": "pending",
   "repo": "apps",
-  "run_url": "https://github.com/PyDevices/apps/actions/runs/51253994656",
-  "updated": "2026-12-23 05:15 UTC",
-  "version": "0.2.1rc30"
+  "run_url": "https://github.com/PyDevices/apps/actions/runs/51293976413",
+  "updated": "2026-12-23 09:10 UTC",
+  "version": "0.2.1rc31"
  },
  "omnipython-audiodsp": {
   "assets": "success",
