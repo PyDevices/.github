@@ -7,7 +7,7 @@ Latest publish run per distribution, reported by the publishing workflow's repor
 | [mcuctl](https://github.com/PyDevices/mcuctl/actions/runs/50950102227) | 0.3.1rc18 (pre) | OK | -- | OK | 2026-12-22 02:04 UTC |
 | [omnipython](https://github.com/PyDevices/omnipython/actions/runs/51207687251) | 0.10.0rc33 (pre) | OK | -- | OK | 2026-12-23 00:26 UTC |
 | [omnipython-airwindows](https://github.com/PyDevices/airwindows/actions/runs/49810250048) | 0.1.2rc2 (pre) | OK | -- | OK | 2026-12-16 14:15 UTC |
-| [omnipython-applibs](https://github.com/PyDevices/apps/actions/runs/51129384365) | 0.2.1rc28 (pre) | OK | OK | OK | 2026-12-22 17:59 UTC |
+| [omnipython-applibs](https://github.com/PyDevices/apps/actions/runs/51214504861) | 0.2.1rc29 (pre) | OK | -- | pending | 2026-12-23 01:04 UTC |
 | [omnipython-audiodsp](https://github.com/PyDevices/audiodsp/actions/runs/51109348806) | 0.6.21rc13 (pre) | OK | -- | OK | 2026-12-22 16:54 UTC |
 | [omnipython-audioeffects](https://github.com/PyDevices/audioeffects/actions/runs/49797108455) | 0.5.4rc6 (pre) | OK | OK | OK | 2026-12-16 12:36 UTC |
 | [omnipython-audioinstruments](https://github.com/PyDevices/audioinstruments/actions/runs/50238526305) | 0.5.6rc8 (pre) | OK | OK | OK | 2026-12-18 06:23 UTC |
