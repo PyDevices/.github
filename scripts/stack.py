@@ -15,7 +15,8 @@ A simpletest path is relative to the row's repo, or starts with 'repo:' if
 the example lives in another repository.
 --index-json and --repos-json add the mip index and the organization's
 repository list to the comparison; the stack-check workflow passes both.
---stale also fails when the page differs from what the data renders.
+--stale, which needs --check, also fails when the page differs from what the
+data renders.
 """
 import argparse
 import fnmatch
@@ -334,7 +335,12 @@ def parse_args(argv=None):
     parser.add_argument('--stale', action='store_true', help='fail if the page differs from the data')
     parser.add_argument('--index-json', help='the mip index, for --check')
     parser.add_argument('--repos-json', help='a list of {name, isArchived}, for --check')
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.stale and not args.check:
+        parser.error('--stale only compares the page with --check; without --check this '
+                     'would rewrite the page. Run with --check --stale to compare, '
+                     'or without --stale to write.')
+    return args
 
 
 def main(argv=None):
