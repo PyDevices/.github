@@ -103,10 +103,10 @@
   "distribution": "omnipython-pdwidgets",
   "mip": "skipped",
   "prerelease": true,
-  "pypi": "failure",
+  "pypi": "success",
   "repo": "omnipython",
-  "run_url": "https://github.com/PyDevices/omnipython/actions/runs/51221906209",
-  "updated": "2026-12-23 01:50 UTC",
+  "run_url": "https://github.com/PyDevices/omnipython/actions/runs/51223071394",
+  "updated": "2026-12-23 02:07 UTC",
   "version": "0.0.27rc2"
  },
  "omnipython-pygraphics": {
