@@ -15,10 +15,10 @@
   "distribution": "omnipython",
   "mip": "success",
   "prerelease": true,
-  "pypi": "pending",
+  "pypi": "success",
   "repo": "omnipython",
   "run_url": "https://github.com/PyDevices/omnipython/actions/runs/51350448165",
-  "updated": "2026-12-23 14:03 UTC",
+  "updated": "2026-12-23 14:04 UTC",
   "version": "0.10.0rc44"
  },
  "omnipython-airwindows": {
