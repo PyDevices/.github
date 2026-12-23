@@ -283,3 +283,67 @@ class PrepareHooksTests(unittest.TestCase):
         result, _, _ = self.run_steps("false", "false", ":")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("nothing", (result.stdout + result.stderr).lower())
+
+
+class PreviousTagTests(unittest.TestCase):
+    """The changelog range starts at the repo's own last vX.Y.Z tag."""
+
+    def bullets(self, *, tags_after_release):
+        step = workflow_step("Write VERSION and CHANGELOG")
+        lines = step.splitlines()
+        first = next(i for i, ln in enumerate(lines) if "LAST_TAG=" in ln)
+        last = next(i for i, ln in enumerate(lines) if '> "$BULLETS"' in ln)
+        # Exactly the workflow's own lines, from the tag lookup to the git log.
+        lookup = "\n".join(lines[first : last + 1])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def git(*args):
+                return subprocess.run(
+                    ["git", "-C", str(root), *args],
+                    check=True, capture_output=True, text=True,
+                ).stdout
+
+            git("init", "-q", "-b", "main")
+            git("config", "user.name", "Test")
+            git("config", "user.email", "test@example.invalid")
+
+            def commit(subject):
+                git("commit", "-q", "--allow-empty", "-m", subject)
+
+            commit("before the first release")
+            commit("in v1.0.0")
+            git("tag", "v1.0.0")
+            commit("after v1.0.0, one")
+            for tag in tags_after_release:
+                commit(f"carrying {tag}")
+                git("tag", tag)
+            commit("after the package tag")
+            bullets = root / "bullets"
+            subprocess.run(
+                ["bash", "-e", "-c", lookup],
+                cwd=root, env={**os.environ, "BULLETS": str(bullets)},
+                check=True, capture_output=True, text=True,
+            )
+            return bullets.read_text(encoding="utf-8").splitlines()
+
+    def test_package_tag_is_not_the_previous_release(self):
+        self.assertEqual(
+            self.bullets(tags_after_release=["pkg-v0.1.0"]),
+            [
+                "- after the package tag",
+                "- carrying pkg-v0.1.0",
+                "- after v1.0.0, one",
+            ],
+        )
+
+    def test_several_package_tags_are_all_skipped(self):
+        got = self.bullets(tags_after_release=["pdwidgets-v0.0.27rc2", "iconkit-v1.2.3"])
+        self.assertEqual(got[-1], "- after v1.0.0, one")
+        self.assertEqual(len(got), 4)
+
+    def test_own_version_tag_is_still_the_previous_release(self):
+        self.assertEqual(
+            self.bullets(tags_after_release=["v1.1.0"]),
+            ["- after the package tag"],
+        )

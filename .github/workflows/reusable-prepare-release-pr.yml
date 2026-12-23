@@ -82,7 +82,10 @@ jobs:
             printf '%s\n' "$V" > VERSION
           fi
           if [[ "$UPDATE_CHANGELOG" == "true" ]]; then
-          LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          # Only this repository's own version tags (vX.Y.Z...) count. A package
+          # tag such as pdwidgets-v0.0.27rc2 sits on the same history and would
+          # win as the nearest tag, leaving out everything since the last release.
+          LAST_TAG=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)
           RANGE=()
           [[ -n "$LAST_TAG" ]] && RANGE=("$LAST_TAG..HEAD")
           git log --no-merges --format='- %s' "${RANGE[@]}" > "$BULLETS"

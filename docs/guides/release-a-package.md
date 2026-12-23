@@ -34,7 +34,8 @@ The workflow then:
 1. Checks the version against `X.Y.Z[{a|b|rc}N|.devN]` and refuses a tag that
    exists.
 2. Writes it to `VERSION` and puts a `## vX.Y.Z (date)` section at the top of
-   `CHANGELOG.md`, built from `git log` since the last tag.
+   `CHANGELOG.md`, built from `git log` since the last `vX.Y.Z` tag. Tags with
+   another prefix, such as `pdwidgets-v0.0.27rc2`, don't count.
 3. Opens or updates a pull request named `Release X.Y.Z` from the branch
    `release/vX.Y.Z`.
 
