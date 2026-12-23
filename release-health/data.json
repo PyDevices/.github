@@ -15,7 +15,7 @@
   "distribution": "omnipython",
   "mip": "skipped",
   "prerelease": true,
-  "pypi": "pending",
+  "pypi": "success",
   "repo": "omnipython",
   "run_url": "https://github.com/PyDevices/omnipython/actions/runs/51239559859",
   "updated": "2026-12-23 03:40 UTC",
