@@ -5,7 +5,7 @@ Latest publish run per distribution, reported by the publishing workflow's repor
 | Distribution | Version | Assets | MIP | PyPI | Updated |
 |---|---|---|---|---|---|
 | [mcuctl](https://github.com/PyDevices/mcuctl/actions/runs/51383081746) | 0.3.1rc21 (pre) | OK | -- | OK | 2026-12-23 16:35 UTC |
-| [omnipython](https://github.com/PyDevices/omnipython/actions/runs/51406641918) | 0.10.0rc47 (pre) | OK | OK | OK | 2026-12-23 18:29 UTC |
+| [omnipython](https://github.com/PyDevices/omnipython/actions/runs/51487111877) | 0.10.0rc48 (pre) | OK | OK | pending | 2026-12-24 02:00 UTC |
 | [omnipython-airwindows](https://github.com/PyDevices/airwindows/actions/runs/49810250048) | 0.1.2rc2 (pre) | OK | -- | OK | 2026-12-16 14:15 UTC |
 | [omnipython-applibs](https://github.com/PyDevices/apps/actions/runs/51442027484) | 0.2.1rc35 (pre) | OK | OK | OK | 2026-12-23 21:29 UTC |
 | [omnipython-audiodsp](https://github.com/PyDevices/audiodsp/actions/runs/51477711123) | 0.6.21rc14 (pre) | OK | -- | OK | 2026-12-24 01:15 UTC |
