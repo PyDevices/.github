@@ -6,12 +6,16 @@
 from __future__ import annotations
 
 import importlib
+import io
 import json
 import runpy
 import sys
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
+from typing import Self
+from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
@@ -77,6 +81,109 @@ class StubsInTheDesktopBundle(unittest.TestCase):
                 shipped,
                 ["ports/__init__.py", "ports/__init__.pyi", "ports/linux.py", "ports/linux.pyi", "ports/py.typed"],
             )
+
+
+def _http_error(url: str, code: int, reason: str) -> urllib.error.HTTPError:
+    return urllib.error.HTTPError(url, code, reason, hdrs=None, fp=io.BytesIO(b""))
+
+
+class _FakeResponse:
+    def __init__(self, payload: bytes) -> None:
+        self._payload = payload
+
+    def read(self) -> bytes:
+        return self._payload
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, exc_type: object, exc: object, tb: object) -> bool:
+        return False
+
+
+class BundleFetchRetry(unittest.TestCase):
+    URL = "https://raw.githubusercontent.com/adafruit/Adafruit_CircuitPython_MIDI/1.5.2/adafruit_midi/__init__.py"
+
+    def _setup_bundle(self, scratch: str) -> tuple[Path, Path, Path]:
+        root = Path(scratch)
+        package = root / "packages" / "midiports"
+        package.mkdir(parents=True)
+        urls = [["adafruit_midi/__init__.py", self.URL]]
+        (package / "package.json").write_text(json.dumps({"urls": urls}), encoding="utf-8")
+        return package, root, root / "out"
+
+    def test_503_twice_then_succeeds(self) -> None:
+        side_effect = [
+            _http_error(self.URL, 503, "Backend.max_conn reached"),
+            _http_error(self.URL, 503, "Backend.max_conn reached"),
+            _FakeResponse(b"# midi ok\n"),
+        ]
+        with tempfile.TemporaryDirectory() as scratch:
+            package, root, out = self._setup_bundle(scratch)
+            with (
+                mock.patch("urllib.request.urlopen", side_effect=side_effect) as urlopen_mock,
+                mock.patch("time.sleep") as sleep_mock,
+            ):
+                build.copy_bundle(package, root, out)
+            self.assertEqual((out / "adafruit_midi" / "__init__.py").read_bytes(), b"# midi ok\n")
+        self.assertEqual(urlopen_mock.call_count, 3)
+        self.assertEqual([call.args[0] for call in sleep_mock.call_args_list], [2, 4])
+
+    def test_429_and_transient_network_errors_retry(self) -> None:
+        for error in (
+            _http_error(self.URL, 429, "Too Many Requests"),
+            urllib.error.URLError("temporary failure in name resolution"),
+            TimeoutError("timed out"),
+            ConnectionResetError("connection reset by peer"),
+        ):
+            with self.subTest(error=type(error).__name__):
+                side_effect = [error, _FakeResponse(b"# recovered\n")]
+                with tempfile.TemporaryDirectory() as scratch:
+                    package, root, out = self._setup_bundle(scratch)
+                    with (
+                        mock.patch("urllib.request.urlopen", side_effect=side_effect) as urlopen_mock,
+                        mock.patch("time.sleep") as sleep_mock,
+                    ):
+                        build.copy_bundle(package, root, out)
+                    self.assertEqual((out / "adafruit_midi" / "__init__.py").read_bytes(), b"# recovered\n")
+                self.assertEqual(urlopen_mock.call_count, 2)
+                self.assertEqual([call.args[0] for call in sleep_mock.call_args_list], [2])
+
+    def test_persistent_503_raises_last_error_after_retries(self) -> None:
+        side_effect = [
+            _http_error(self.URL, 503, "attempt 1"),
+            _http_error(self.URL, 503, "attempt 2"),
+            _http_error(self.URL, 503, "attempt 3"),
+            _http_error(self.URL, 503, "Backend.max_conn reached"),
+        ]
+        with tempfile.TemporaryDirectory() as scratch:
+            package, root, out = self._setup_bundle(scratch)
+            with (
+                mock.patch("urllib.request.urlopen", side_effect=side_effect) as urlopen_mock,
+                mock.patch("time.sleep") as sleep_mock,
+                self.assertRaises(urllib.error.HTTPError) as ctx,
+            ):
+                build.copy_bundle(package, root, out)
+        self.assertEqual(ctx.exception.code, 503)
+        self.assertEqual(ctx.exception.reason, "Backend.max_conn reached")
+        self.assertEqual(urlopen_mock.call_count, 4)
+        self.assertEqual([call.args[0] for call in sleep_mock.call_args_list], [2, 4, 8])
+
+    def test_404_raises_on_first_call_with_no_retry(self) -> None:
+        with tempfile.TemporaryDirectory() as scratch:
+            package, root, out = self._setup_bundle(scratch)
+            with (
+                mock.patch(
+                    "urllib.request.urlopen",
+                    side_effect=_http_error(self.URL, 404, "Not Found"),
+                ) as urlopen_mock,
+                mock.patch("time.sleep") as sleep_mock,
+                self.assertRaises(urllib.error.HTTPError) as ctx,
+            ):
+                build.copy_bundle(package, root, out)
+        self.assertEqual(ctx.exception.code, 404)
+        self.assertEqual(urlopen_mock.call_count, 1)
+        sleep_mock.assert_not_called()
 
 
 if __name__ == "__main__":

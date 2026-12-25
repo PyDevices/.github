@@ -12,7 +12,9 @@ import json
 import shutil
 import subprocess
 import sys
+import time
 import tomllib
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -120,6 +122,30 @@ def desktop_bundles(root: Path) -> list[Path]:
 
 
 GITHUB_SELF = "github:PyDevices/omnipython/"
+RETRY_DELAYS = (2, 4, 8)
+
+
+def _download(url: str) -> bytes:
+    attempts = len(RETRY_DELAYS) + 1
+    for attempt, delay in enumerate(RETRY_DELAYS, start=1):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as response:
+                return response.read()
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+            if (
+                isinstance(error, urllib.error.HTTPError)
+                and error.code != 429
+                and not 500 <= error.code < 600
+            ):
+                raise
+            print(
+                f"Retrying {url} in {delay}s (attempt {attempt + 1}/{attempts}): {error}",
+                file=sys.stderr,
+                flush=True,
+            )
+            time.sleep(delay)
+    with urllib.request.urlopen(url, timeout=60) as response:
+        return response.read()
 
 
 def copy_bundle(package: Path, root: Path, destination: Path) -> None:
@@ -137,8 +163,7 @@ def copy_bundle(package: Path, root: Path, destination: Path) -> None:
         if source.startswith(GITHUB_SELF):
             shutil.copy2(root / source[len(GITHUB_SELF) :], target)
         elif source.startswith("https://"):
-            with urllib.request.urlopen(source, timeout=60) as response:
-                target.write_bytes(response.read())
+            target.write_bytes(_download(source))
         else:
             raise SystemExit(f"{package.name}/package.json: cannot bundle {source!r}")
     # The stubs and the marker are for pip users, so package.json, the list mip
