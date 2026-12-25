@@ -41,7 +41,7 @@ on:
         type: boolean
         default: true
       publishing-tools-ref:
-        default: publishing-v36
+        default: publishing-v37
         type: string
     outputs:
       release-only:
