@@ -19,6 +19,7 @@ Inputs, secrets and tags are in [release workflows](release-workflows.md).
 | `reusable-build-omnipython-distributions.yml` | The `omnipython` and `omnipython-desktop` distributions, derived from `lib/` and `utils/` |
 | `reusable-request-mip-publication.yml` | Dispatch into the library index's publication queue in `lib`, once per profile |
 | `reusable-validate-pyscript-filesystem-toml.yml` | Check a `*.toml` filesystem map against the tree it claims to mirror |
+| `reusable-release-pr-check.yml` | Check the version and changelog of a release pull request, and say whether it changes nothing else, so the caller can skip its tests ([the workflow](../../.github/workflows/reusable-release-pr-check.yml) shows the caller) |
 | `reusable-style-check.yml` | Fail a pull request on the mechanical house-style rules ([the style check](#the-style-check)) |
 | `reusable-docs-site.yml` | Build the whole documentation site with the caller's pages in it, fail on the caller's warnings, and after a push to `main` ask Read the Docs to rebuild ([build and publish documentation](../guides/build-and-publish-docs.md#warnings)) |
 
