@@ -1,0 +1,15 @@
+name: Throwaway release check test
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  release:
+    uses: ./.github/workflows/reusable-release-pr-check.yml
+    with:
+      publishing-tools-ref: release-pr-check
+  heavy:
+    needs: release
+    if: needs.release.outputs.release-only != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo full matrix
