@@ -68,6 +68,12 @@ class ReleasePrCheck(unittest.TestCase):
         head["CHANGELOG.md"] = LOG.replace("1.2.3rc2", "1.2.4rc1")
         self.assertEqual(self.run_check(head, base=base), (True, []))
 
+    def test_unchanged_floor_on_the_old_version(self):
+        floor = 'version = "1.2.3rc1"\nfloor = "x>=1.2.3rc1"\n'
+        base = BASE | {"pyproject.toml": floor}
+        head = RELEASE | {"pyproject.toml": floor.replace('"1.2.3rc1"', '"1.2.3rc2"')}
+        self.assertEqual(self.run_check(head, base=base), (True, []))
+
     def test_ordinary_pr_is_not_checked(self):
         head = {"code.py": "print()\n", "CHANGELOG.md": "junk\n"}
         self.assertEqual(self.run_check(head), (False, []))

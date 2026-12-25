@@ -10,7 +10,7 @@ is `release-only=false` and nothing is checked. One that does will be tagged
 when it merges, so the version and the changelog must be right, whatever else
 it changes. It is release-only when every changed file is the version source,
 CHANGELOG.md or a release file, and each release file differs from the base
-only in the version it names.
+only on lines where the old version became the new one.
 """
 
 from __future__ import annotations
@@ -42,6 +42,12 @@ def semver(version: str) -> str:
 
 def token(version: str) -> re.Pattern:
     return re.compile(rf"(?<![\w.+-]){re.escape(version)}(?![\w.+-])")
+
+
+def swapped(line: str, spellings: list[tuple[str, str]]) -> str:
+    for old, new in spellings:
+        line = token(old).sub(new, line)
+    return line
 
 
 def git(*args: str) -> str:
@@ -127,9 +133,11 @@ def check(
         # Catches a release file left behind as well as one given another version.
         if named and not any(token(n).search(after) for _, n in spellings):
             errors.append(f"{path} names {old} on the base but not {new} here")
-        for o, n in spellings:
-            before = token(o).sub(n, before)
-        if path in changed and before != after:
+        # Line by line: a line may keep the old version, such as a floor.
+        old_lines, new_lines = before.split("\n"), after.split("\n")
+        if len(old_lines) != len(new_lines) or any(
+            a not in (b, swapped(b, spellings)) for b, a in zip(old_lines, new_lines)
+        ):
             release_only = False
     for path, status in changed.items():
         if changelog and path == "CHANGELOG.md":
