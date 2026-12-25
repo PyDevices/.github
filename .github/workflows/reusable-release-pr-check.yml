@@ -1,0 +1,91 @@
+# A release pull request changes the version and the changelog, on a tree the
+# default branch has already tested, so it needs a short check in place of the
+# full test matrix. This checks what merging it would tag and publish: the
+# version is well formed and newer than every vX.Y.Z tag, CHANGELOG.md opens
+# with its dated section, and no release file is left on the old version.
+#
+# `release-only` is "true" when the pull request changes nothing else. A caller
+# gates its test jobs on it:
+#
+#   jobs:
+#     release:
+#       uses: PyDevices/.github/.github/workflows/reusable-release-pr-check.yml@<tag>
+#       with:
+#         release-files: |
+#           pyproject.toml
+#     test:
+#       needs: release
+#       if: needs.release.outputs.release-only != 'true'
+#
+# It is "false" on every other event and on a pull request that leaves the
+# version alone, so those run everything. A release pull request that also
+# changes something else is still checked, and runs everything too.
+name: Reusable release PR check
+
+on:
+  workflow_call:
+    inputs:
+      release-files:
+        description: >-
+          Globs, one per line, of the files a release may change besides the
+          version source and CHANGELOG.md. A change to one counts only if it
+          swaps the old version for the new.
+        type: string
+        default: ""
+      version-source:
+        description: File containing the release version (plain text or JSON)
+        type: string
+        default: "VERSION"
+      changelog:
+        description: The release adds a section to CHANGELOG.md
+        type: boolean
+        default: true
+      publishing-tools-ref:
+        default: publishing-v36
+        type: string
+    outputs:
+      release-only:
+        description: '"true" when the pull request changes only the release'
+        value: ${{ jobs.release-check.outputs.release-only }}
+
+permissions:
+  contents: read
+
+jobs:
+  release-check:
+    runs-on: ubuntu-latest
+    outputs:
+      release-only: ${{ steps.check.outputs.release-only || 'false' }}
+    steps:
+      - name: Check out the repository
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check out shared publishing tools
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v7
+        with:
+          repository: PyDevices/.github
+          ref: ${{ inputs.publishing-tools-ref }}
+          path: .omnipython-publishing-tools
+
+      - uses: actions/setup-python@v7
+        if: github.event_name == 'pull_request'
+        with:
+          python-version: "3.12"
+
+      - name: Check the release
+        id: check
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          VERSION_SOURCE: ${{ inputs.version-source }}
+          CHANGELOG: ${{ inputs.changelog }}
+          RELEASE_FILES: ${{ inputs.release-files }}
+        run: |
+          python3 .omnipython-publishing-tools/scripts/release_pr_check.py \
+            --base "$BASE_SHA" --head "$HEAD_SHA" \
+            --version-source "$VERSION_SOURCE" --changelog "$CHANGELOG"
