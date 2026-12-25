@@ -11,15 +11,15 @@
   "version": "0.3.1rc24"
  },
  "omnipython": {
-  "assets": "success",
+  "assets": "skipped",
   "distribution": "omnipython",
-  "mip": "success",
+  "mip": "skipped",
   "prerelease": true,
-  "pypi": "success",
+  "pypi": "skipped",
   "repo": "omnipython",
-  "run_url": "https://github.com/PyDevices/omnipython/actions/runs/51731989412",
-  "updated": "2026-12-25 05:32 UTC",
-  "version": "0.10.0rc55"
+  "run_url": "https://github.com/PyDevices/omnipython/actions/runs/51735295303",
+  "updated": "2026-12-25 06:03 UTC",
+  "version": "0.10.0rc56"
  },
  "omnipython-airwindows": {
   "assets": "success",
