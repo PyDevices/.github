@@ -59,7 +59,7 @@
   "distribution": "omnipython-audioeffects",
   "mip": "success",
   "prerelease": true,
-  "pypi": "pending",
+  "pypi": "success",
   "repo": "audioeffects",
   "run_url": "https://github.com/PyDevices/audioeffects/actions/runs/51871515845",
   "updated": "2026-12-26 00:51 UTC",
