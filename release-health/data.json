@@ -69,12 +69,12 @@
   "assets": "success",
   "distribution": "omnipython-audioinstruments",
   "mip": "success",
-  "prerelease": true,
-  "pypi": "success",
+  "prerelease": false,
+  "pypi": "pending",
   "repo": "audioinstruments",
-  "run_url": "https://github.com/PyDevices/audioinstruments/actions/runs/51704761924",
-  "updated": "2026-12-25 02:03 UTC",
-  "version": "0.5.6rc9"
+  "run_url": "https://github.com/PyDevices/audioinstruments/actions/runs/52244016142",
+  "updated": "2026-12-28 07:12 UTC",
+  "version": "0.6.0"
  },
  "omnipython-lvgl": {
   "assets": "success",
