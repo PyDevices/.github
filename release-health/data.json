@@ -81,7 +81,7 @@
   "distribution": "omnipython-lvgl",
   "mip": "skipped",
   "prerelease": false,
-  "pypi": "pending",
+  "pypi": "skipped",
   "repo": "omnipython-lvgl",
   "run_url": "https://github.com/PyDevices/omnipython-lvgl/actions/runs/52213443924",
   "updated": "2026-12-28 03:16 UTC",
