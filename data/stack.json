@@ -135,7 +135,7 @@
     "omnipython-web": "a MIP compatibility alias for omnipython"
   },
   "entries": [
-    {"name": "OmniPython firmware", "group": "firmware", "does": "Build MicroPython-compatible and CircuitPython-compatible firmware with the C modules below compiled in, for boards, desktops and the browser.", "repo": "omnipython-builds", "path": "README.md", "get": ["clone"], "runs": "Boards, Desktop, Web"},
+    {"name": "OmniPython firmware", "group": "firmware", "does": "Build MicroPython-compatible and CircuitPython-compatible firmware with native modules for boards, desktops and the browser. Generic ESP32-P4 firmware pairs a chip and radio variant with a board config.", "repo": "omnipython-builds", "path": "README.md", "get": ["clone"], "runs": "Boards, Desktop, Web"},
     {"name": "mcuctl", "group": "firmware", "does": "Move files, run code, open the REPL, install packages and flash firmware, from VS Code, a browser tab or a terminal.", "repo": "mcuctl", "path": "README.md", "get": ["pip:mcuctl"], "runs": "Desktop, Web"},
     {"name": "PyDevices Workbench", "group": "firmware", "does": "Edit and run MicroPython in a browser, in a built-in simulator or on a real board over USB, Bluetooth or WebREPL.", "repo": "workbench", "path": "README.md", "web": "https://workbench.pydevices.com/", "get": ["open"], "runs": "Web"},
     {"name": "Board configs", "group": "firmware", "does": "Describe one board's display, touch, audio and pins, so a program runs on it unchanged. There is one per board.", "repo": "omnipython", "path": "board_configs", "guide": "docs/boards/board-configs.md", "get": ["boardmip"], "runs": "MP (some on stock firmware), CP, Desktop"},
