@@ -100,7 +100,7 @@ PyPI needs no secret: it uses Trusted Publishing; see
 
 `publishing-vN` tags carry the reusable workflows. They're immutable: a tag
 ruleset named "publishing tags are immutable" blocks moving or deleting one.
-Cut a new one with `scripts/cut_publishing_tag.sh N` from a clean `main`.
+Install PyYAML in the environment you use to cut a tag. Cut a new one with `scripts/cut_publishing_tag.sh N` from a clean `main`.
 
 There's no single current tag; each caller sits on the tag it was last moved
 to. To see which, in a clone of a repository:
