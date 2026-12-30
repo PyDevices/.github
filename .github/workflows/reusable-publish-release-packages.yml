@@ -101,6 +101,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       release-ref: ${{ steps.release.outputs.release-ref }}
+      checkout-ref: ${{ steps.release.outputs.checkout-ref }}
       version: ${{ steps.release.outputs.version }}
       prerelease: ${{ steps.release.outputs.prerelease }}
       dist-artifact: dist-${{ inputs.distribution-name }}-${{ steps.release.outputs.version }}
@@ -119,13 +120,17 @@ jobs:
             echo "Release ref must be a vX.Y.Z[{a|b|rc}N|.devN] tag: $RELEASE_TAG" >&2
             exit 1
           fi
-          echo "release-ref=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
-          echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
-          if [[ -n "${BASH_REMATCH[2]}" ]]; then
-            echo "prerelease=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "prerelease=false" >> "$GITHUB_OUTPUT"
-          fi
+          {
+            echo "release-ref=$RELEASE_TAG"
+            # An unqualified checkout can select a branch with the same name.
+            echo "checkout-ref=refs/tags/$RELEASE_TAG"
+            echo "version=${BASH_REMATCH[1]}"
+            if [[ -n "${BASH_REMATCH[2]}" ]]; then
+              echo "prerelease=true"
+            else
+              echo "prerelease=false"
+            fi
+          } >> "$GITHUB_OUTPUT"
 
   build-pure-python:
     if: inputs.build-kind == 'pure-python'
@@ -136,7 +141,7 @@ jobs:
       import-name: ${{ inputs.import-name }}
       install-dependencies: ${{ inputs.install-dependencies }}
       working-directory: ${{ inputs.working-directory }}
-      release-ref: ${{ needs.prepare-release.outputs.release-ref }}
+      release-ref: ${{ needs.prepare-release.outputs.checkout-ref }}
       version: ${{ needs.prepare-release.outputs.version }}
 
   build-native-and-wasm:
@@ -149,7 +154,7 @@ jobs:
       expected-wheel-count: ${{ inputs.expected-wheel-count }}
       linux-aarch64: ${{ inputs.linux-aarch64 }}
       checkout-submodules: ${{ inputs.checkout-submodules }}
-      release-ref: ${{ needs.prepare-release.outputs.release-ref }}
+      release-ref: ${{ needs.prepare-release.outputs.checkout-ref }}
       version: ${{ needs.prepare-release.outputs.version }}
 
   build-omnipython-multi:
@@ -157,7 +162,7 @@ jobs:
     needs: prepare-release
     uses: PyDevices/.github/.github/workflows/reusable-build-omnipython-distributions.yml@publishing-v37
     with:
-      release-ref: ${{ needs.prepare-release.outputs.release-ref }}
+      release-ref: ${{ needs.prepare-release.outputs.checkout-ref }}
       version: ${{ needs.prepare-release.outputs.version }}
 
   attach-release-assets:
