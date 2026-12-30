@@ -26,12 +26,12 @@ if grep -nE '^\s*uses:\s*\./' .github/workflows/reusable-*.yml; then
 fi
 # Two kinds of ref name a publishing tag inside the reusables: the coordinator's
 # `uses:` lines, and the `publishing-tools-ref` input defaults through which a
-# reusable checks out this repository's scripts/. Both must name the tag being
-# cut, or the tag runs another tag's tools (the v6 tools under the v11
-# coordinator, found by the 0.5.0 verification).
+# reusable checks out this repository's scripts/ by its qualified tag ref.
+# Both must name the tag being cut, or the tag runs another tag's tools
+# (the v6 tools under the v11 coordinator, found by the 0.5.0 verification).
 sed -i -E "s#(PyDevices/\.github/\.github/workflows/[a-z-]+\.yml@)publishing-v[0-9]+#\1$TAG#g" "$COORD"
-sed -i -E "s#^(\s*default: )publishing-v[0-9]+\$#\1$TAG#" .github/workflows/reusable-*.yml
-refs=$(grep -ohE '(\.yml@|default: )publishing-v[0-9]+' .github/workflows/reusable-*.yml | sed 's/.*publishing-/publishing-/' | sort -u)
+sed -i -E "s#^(\s*default: )(refs/tags/)?publishing-v[0-9]+\$#\1refs/tags/$TAG#" .github/workflows/reusable-*.yml
+refs=$(grep -ohE '(\.yml@|default: refs/tags/)publishing-v[0-9]+' .github/workflows/reusable-*.yml | sed 's/.*publishing-/publishing-/' | sort -u)
 echo "$refs"
 [[ "$(echo "$refs" | wc -l)" == "1" && "$refs" == "$TAG" ]] || { echo "refs disagree after rewrite: $(echo $refs | tr '\n' ' ')" >&2; exit 1; }
 if git diff --quiet; then
