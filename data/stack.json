@@ -127,7 +127,8 @@
   "repos_not_listed": {
     "workspace": "private",
     ".github": "our plumbing, so readers are never sent there",
-    "apps.omnipython.org": "publishes the all-apps page; the apps it runs have their own rows"
+    "apps.omnipython.org": "publishes the all-apps page; the apps it runs have their own rows",
+    "games": "Gamekit is listed under OmniPython until its packages move to Games"
   },
   "retired": {
     "omnipython-core": "a MIP compatibility alias for omnipython",
