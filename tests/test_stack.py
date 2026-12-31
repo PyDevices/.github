@@ -11,6 +11,7 @@ import importlib.util
 import io
 import json
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -150,6 +151,72 @@ class StackTests(unittest.TestCase):
         data["entries"][0]["guide"] = "docs/thing.md"
         self.assertEqual(stack.check_tree(data, str(self.root), {}),
                          ["thing: guide one/docs/thing.md is gone"])
+
+    def _tag_then_remove(self) -> dict:
+        """Tag a commit holding a pinned row's files in repo one, then delete them on main."""
+        one = self.root / "one"
+        (one / "lib/old").mkdir()
+        (one / "lib/old/__init__.py").write_text("")
+        (one / "docs").mkdir()
+        (one / "docs/old.md").write_text("# Old")
+        (one / "examples/old_simpletest.py").write_text("")
+
+        def git(*args: str) -> None:
+            subprocess.run(["git", "-C", str(one), "-c", "user.name=t", "-c", "user.email=t@t",
+                            *args], check=True, capture_output=True)
+        git("init", "--quiet", "--initial-branch", "main")
+        git("add", ".")
+        git("commit", "--quiet", "-m", "old")
+        git("tag", "v1")
+        for path in ("lib/old", "docs/old.md", "examples/old_simpletest.py"):
+            git("rm", "--quiet", "-r", path)
+        git("commit", "--quiet", "-m", "remove old")
+        data = _data()
+        data["entries"].append({
+            "name": "old", "group": "a", "does": "Do it.", "repo": "one", "path": "lib/old",
+            "guide": "docs/old.md", "get": ["clone"], "runs": "MP",
+            "simpletest": "examples/old_simpletest.py", "ref": "v1",
+        })
+        return data
+
+    def test_a_row_pinned_to_a_tag_is_checked_and_linked_at_the_tag(self) -> None:
+        data = self._tag_then_remove()
+        self.assertEqual(stack.check_tree(data, str(self.root), {}), [])
+        thing, old = data["entries"]
+        self.assertEqual(stack.entry_link(old), "https://github.com/PyDevices/one/blob/v1/docs/old.md")
+        del old["guide"]
+        self.assertEqual(stack.entry_link(old), "https://github.com/PyDevices/one/tree/v1/lib/old")
+        self.assertEqual(stack.entry_link(thing), "https://github.com/PyDevices/one/blob/main/lib/thing.py")
+
+    def test_a_shallow_clone_fetches_the_pinned_tag(self) -> None:
+        data = self._tag_then_remove()
+        shallow = self.root / "shallow"
+        shallow.mkdir()
+        subprocess.run(["git", "clone", "--quiet", "--depth", "1", "--branch", "main",
+                        (self.root / "one").as_uri(), str(shallow / "one")], check=True)
+        (shallow / "one/lib/thing.py").write_text("")
+        self.assertEqual(stack.check_tree(data, str(shallow), {}), [])
+
+    def test_a_pinned_row_does_not_list_its_path_on_main(self) -> None:
+        data = self._tag_then_remove()
+        (self.lib / "old").mkdir()
+        (self.lib / "old/__init__.py").write_text("")
+        self.assertEqual(stack.check_tree(data, str(self.root), {}),
+                         ["one:lib/old has no row in data/stack.json"])
+
+    def test_a_pinned_row_fails_on_a_missing_tag_or_a_file_gone_at_it(self) -> None:
+        data = self._tag_then_remove()
+        data["entries"][1]["ref"] = "v9"
+        self.assertEqual(stack.check_tree(data, str(self.root), {}), ["old: ref v9 is not in one"])
+        data["entries"][1]["ref"] = "v1"
+        data["entries"][1]["path"] = "lib/never"
+        data["entries"][1]["guide"] = "docs/never.md"
+        data["entries"][1]["simpletest"] = "examples/never.py"
+        self.assertEqual(stack.check_tree(data, str(self.root), {}), [
+            "old: one/lib/never is gone at v1",
+            "old: simpletest one/examples/never.py is gone at v1",
+            "old: guide one/docs/never.md is gone at v1",
+        ])
 
     def test_the_index_and_the_rows_must_agree(self) -> None:
         index = {"packages": [{"name": "gt911"}, {"name": "desktop"}, {"name": "stray"}]}

@@ -13,6 +13,9 @@ a repository holds that has no row, any row whose files are gone, and any
 importable row without a simpletest path or a reason in the allow-list.
 A simpletest path is relative to the row's repo, or starts with 'repo:' if
 the example lives in another repository.
+A row with a 'ref' (a tag) is checked and linked at that tag: its path, and
+its guide and simpletest when they live in the row's own repo, are read from
+the tag in the checkout's git history, fetched when a shallow clone lacks it.
 --index-json and --repos-json add the mip index and the organization's
 repository list to the comparison; the stack-check workflow passes both.
 --stale, which needs --check, also fails when the page differs from what the
@@ -22,6 +25,7 @@ import argparse
 import fnmatch
 import json
 import os
+import subprocess
 import sys
 import tomllib
 from pathlib import Path, PurePosixPath, PureWindowsPath
@@ -46,12 +50,17 @@ def slug(title):
     return kept.replace(' ', '-')
 
 
-def blob_url(repo, path):
-    return f'https://github.com/PyDevices/{repo}/blob/main/{path}'
+def blob_url(repo, path, ref='main'):
+    return f'https://github.com/PyDevices/{repo}/blob/{ref}/{path}'
 
 
-def tree_url(repo, path):
-    return f'https://github.com/PyDevices/{repo}/tree/main/{path}'
+def tree_url(repo, path, ref='main'):
+    return f'https://github.com/PyDevices/{repo}/tree/{ref}/{path}'
+
+
+def entry_ref(entry, repo):
+    """The ref a file in ``repo`` is read at: the row's tag in its own repo, else main."""
+    return entry.get('ref', 'main') if repo == entry['repo'] else 'main'
 
 
 def entry_link(entry):
@@ -59,13 +68,15 @@ def entry_link(entry):
     guide = entry.get('guide')
     if guide:
         repo, _, path = guide.rpartition(':')
-        return blob_url(repo or entry['repo'], path)
+        repo = repo or entry['repo']
+        return blob_url(repo, path, entry_ref(entry, repo))
     if entry.get('web'):
         return entry['web']
     path = entry['path']
+    ref = entry.get('ref', 'main')
     if path.endswith(('.py', '.md', '.toml')):
-        return blob_url(entry['repo'], path)
-    return tree_url(entry['repo'], path)
+        return blob_url(entry['repo'], path, ref)
+    return tree_url(entry['repo'], path, ref)
 
 
 def render_get(entry, words):
@@ -141,6 +152,34 @@ def holds_something(path):
     return False
 
 
+def has_ref(repo_dir, ref):
+    """True when ``ref`` names a commit in the checkout, fetching the tag if a
+    shallow clone lacks it."""
+    def known():
+        return subprocess.run(['git', '-C', repo_dir, 'rev-parse', '--verify', '--quiet',
+                               f'{ref}^{{commit}}'], capture_output=True).returncode == 0
+    if known():
+        return True
+    subprocess.run(['git', '-C', repo_dir, 'fetch', '--quiet', '--depth', '1', 'origin',
+                    'tag', ref, '--no-tags'], capture_output=True)
+    return known()
+
+
+def holds_something_at(repo_dir, ref, path):
+    """`holds_something` for ``path`` as it was at ``ref`` in the checkout's history."""
+    listing = subprocess.run(['git', '-C', repo_dir, 'ls-tree', '-r', '--name-only', ref,
+                              '--', path], capture_output=True, text=True)
+    if listing.returncode:
+        return False
+    for name in listing.stdout.splitlines():
+        parts = PurePosixPath(name).relative_to(PurePosixPath(path)).parts if name != path else ()
+        if any(p == '__pycache__' or p.startswith('.') for p in parts):
+            continue
+        if not name.endswith('.pyc'):
+            return True
+    return False
+
+
 def scan_tree(root, rule):
     """What a scan rule finds: files and folders that hold something."""
     repo_dir = checkout(root, rule['repo'])
@@ -196,6 +235,10 @@ def check_simpletest(entry, root, allowlist):
         return f'{name}: invalid simpletest path {reference!r}'
 
     repo_dir = Path(checkout(root, repo)).resolve()
+    if 'ref' in entry and repo == entry['repo']:
+        if not holds_something_at(str(repo_dir), entry['ref'], path):
+            return f'{name}: simpletest {repo}/{path} is gone at {entry["ref"]}'
+        return None
     file = repo_dir / relative
     if not file.is_file() or not file.resolve().is_relative_to(repo_dir):
         return f'{name}: simpletest {repo}/{path} is gone'
@@ -220,7 +263,16 @@ def check_tree(stack, root, simpletest_allowlist):
             if kind not in stack['get'] and not (package and kind in ('mip', 'pip')):
                 problems.append(f'{name}: unknown way to get it, {item}')
         repo_dir = checkout(root, entry['repo'])
-        if os.path.isdir(repo_dir):
+        ref = entry.get('ref')
+        if ref and os.path.isdir(repo_dir) and not has_ref(repo_dir, ref):
+            problems.append(f'{name}: ref {ref} is not in {entry["repo"]}')
+            continue
+        if ref and os.path.isdir(repo_dir):
+            # A row pinned to a tag lists nothing on main, so the scan of main
+            # still reports a path there that has no row of its own.
+            if not holds_something_at(repo_dir, ref, entry['path']):
+                problems.append(f'{name}: {entry["repo"]}/{entry["path"]} is gone at {ref}')
+        elif os.path.isdir(repo_dir):
             if not holds_something(os.path.join(repo_dir, entry['path'])):
                 problems.append(f'{name}: {entry["repo"]}/{entry["path"]} is gone')
             listed.add(f'{entry["repo"]}:{entry["path"]}')
@@ -235,7 +287,10 @@ def check_tree(stack, root, simpletest_allowlist):
             repo = repo or entry['repo']
             path = path.partition('#')[0]
             guide_dir = checkout(root, repo)
-            if os.path.isdir(guide_dir) and not holds_something(os.path.join(guide_dir, path)):
+            if ref and repo == entry['repo']:
+                if os.path.isdir(guide_dir) and not holds_something_at(guide_dir, ref, path):
+                    problems.append(f'{name}: guide {repo}/{path} is gone at {ref}')
+            elif os.path.isdir(guide_dir) and not holds_something(os.path.join(guide_dir, path)):
                 problems.append(f'{name}: guide {repo}/{path} is gone')
 
     for name in sorted(set(simpletest_allowlist) - names):
