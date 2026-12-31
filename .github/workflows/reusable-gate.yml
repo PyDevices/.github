@@ -4,10 +4,11 @@ name: Reusable gate
 # path-filtered, so a required check that is one of them never runs on a docs
 # change and blocks the merge. Require this job instead: it has no path filter,
 # waits for every other check on the same commit to finish, and passes only if
-# none failed. It ignores every run of its own caller workflow on the commit
-# (so two gates never wait on each other), any check with "macos" in its name,
-# and skipped or neutral results. With no other checks at all it passes. The caller
-# decides the triggers (see docs/reference/workflows.md).
+# none failed. It ignores checks named like its own job (so two gates never wait
+# on each other), any check with "macos" in its name, and skipped or neutral
+# results. With no other checks at all it passes. It works on private
+# repositories (actions: read lets it read its own run). The caller decides the
+# triggers (see docs/reference/workflows.md).
 
 on:
   workflow_call:
@@ -21,6 +22,7 @@ on:
         type: number
 
 permissions:
+  actions: read
   checks: read
   statuses: read
   contents: read
@@ -50,8 +52,16 @@ jobs:
 
 
           def api(path):
-              out = subprocess.run(["gh", "api", "--paginate", path],
-                                   check=True, capture_output=True, text=True).stdout
+              for attempt in range(3):  # a transient failure shouldn't fail a healthy PR
+                  res = subprocess.run(["gh", "api", "--paginate", path],
+                                       capture_output=True, text=True)
+                  if res.returncode == 0:
+                      break
+                  print(f"gh api failed ({res.stderr.strip()[:200]}); retrying", flush=True)
+                  time.sleep(5 * (attempt + 1))
+              else:
+                  sys.exit(f"gh api {path} kept failing")
+              out = res.stdout
               # --paginate prints one JSON document per page
               dec, pos, docs = json.JSONDecoder(), 0, []
               while pos < len(out):
@@ -62,32 +72,25 @@ jobs:
               return docs
 
 
-          def gate_job_ids():
-              """Ids of every job in a run of this workflow file on this
-              commit, ours included, so concurrent gates ignore each other."""
+          def own_check_names():
+              """Names of this run's jobs, read once. Every gate job's check run
+              carries the same name (the caller's job name), so ignoring these
+              names skips this gate and any concurrent one on the commit."""
               if not self_run:
                   return set()
-              path = api(f"repos/{repo}/actions/runs/{self_run}")[0]["path"].split("@")[0]
-              ids = set()
-              for page in api(f"repos/{repo}/actions/runs?head_sha={sha}&per_page=100"):
-                  for wf in page["workflow_runs"]:
-                      if wf["path"].split("@")[0] != path:
-                          continue
-                      for jobs in api(f"repos/{repo}/actions/runs/{wf['id']}/jobs?per_page=100"):
-                          ids.update(j["id"] for j in jobs["jobs"])
-              return ids
+              pages = api(f"repos/{repo}/actions/runs/{self_run}/jobs?per_page=100")
+              return {j["name"] for page in pages for j in page["jobs"]}
 
 
           def snapshot():
               """Return {key: (name, state)} for every other check, state in
               pending / ok / bad. Keys are check-run ids, so two checks with
               the same name stay separate."""
-              own = gate_job_ids()
               seen = {}
               for page in api(f"repos/{repo}/commits/{sha}/check-runs?per_page=100"):
                   for run in page["check_runs"]:
                       name = run["name"]
-                      if run["id"] in own or "macos" in name.lower():
+                      if name in own or "macos" in name.lower():
                           continue
                       if run["status"] != "completed":
                           seen[run["id"]] = (name, "pending")
@@ -105,6 +108,7 @@ jobs:
               return seen
 
 
+          own = own_check_names()
           stable, previous = 0, None
           while True:
               now = snapshot()

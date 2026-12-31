@@ -163,6 +163,7 @@ on:
     branches: [main]
   merge_group:
 permissions:
+  actions: read
   checks: read
   statuses: read
   contents: read
@@ -175,8 +176,9 @@ jobs:
 ```
 
 The `concurrency` block cancels a superseded gate when a new commit arrives; the
-gate also ignores any other run of the same caller workflow on its commit, so two
-gates never wait on each other. The check to require is `gate / gate`: the
+gate also ignores any check named like its own job, so two gates on one commit
+never wait on each other. It works on private repositories too: `actions: read`
+is what lets it read its own run. The check to require is `gate / gate`: the
 caller's job name, then the reusable's.
 
 ## Pages
