@@ -73,13 +73,15 @@ jobs:
 
 
           def own_check_names():
-              """Names of this run's jobs, read once. Every gate job's check run
-              carries the same name (the caller's job name), so ignoring these
-              names skips this gate and any concurrent one on the commit."""
+              """This gate's check-run name, read once. Every gate job's check run
+              carries the same name ("<caller job> / gate"), so ignoring it skips
+              this gate and any concurrent one on the commit. Other jobs in the
+              caller's workflow are still waited for."""
               if not self_run:
                   return set()
               pages = api(f"repos/{repo}/actions/runs/{self_run}/jobs?per_page=100")
-              return {j["name"] for page in pages for j in page["jobs"]}
+              return {j["name"] for page in pages for j in page["jobs"]
+                      if j["name"] == "gate" or j["name"].endswith(" / gate")}
 
 
           def snapshot():
