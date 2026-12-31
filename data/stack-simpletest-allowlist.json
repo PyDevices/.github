@@ -19,6 +19,8 @@
   "android-template": "No standalone simpletest for this host tool, shim or template.",
   "android.py": "No standalone simpletest for this host tool, shim or template.",
   "applibs.setup": "The Setup contracts run through the apps test harness.",
+  "gamekit": "The example travels with Gamekit’s source.",
+  "gamelibs-compat": "The example travels with Gamekit’s source.",
   "gifio for CPython": "Shares the gifio C module’s simpletest.",
   "jpegio for CPython": "Shares the jpegio C module’s simpletest.",
   "jupyter.py": "No standalone simpletest for this host tool, shim or template.",
