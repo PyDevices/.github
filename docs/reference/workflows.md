@@ -21,6 +21,7 @@ Inputs, secrets and tags are in [release workflows](release-workflows.md).
 | `reusable-validate-pyscript-filesystem-toml.yml` | Check a `*.toml` filesystem map against the tree it claims to mirror |
 | `reusable-release-pr-check.yml` | Check the version and changelog of a release pull request, and say whether it changes nothing else, so the caller can skip its tests ([the workflow](../../.github/workflows/reusable-release-pr-check.yml) shows the caller) |
 | `reusable-style-check.yml` | Fail a pull request on the mechanical house-style rules ([the style check](#the-style-check)) |
+| `reusable-gate.yml` | One always-running job to use as a repository's only required check: it waits for every other check on the commit and fails if one failed ([the gate](#the-gate)) |
 | `reusable-docs-site.yml` | Build the whole documentation site with the caller's pages in it, fail on the caller's warnings, and after a push to `main` ask Read the Docs to rebuild ([build and publish documentation](../guides/build-and-publish-docs.md#warnings)) |
 
 Callers name a reusable by tag (`@publishing-vN`), never by branch, except
@@ -138,6 +139,40 @@ Code that isn't ours goes in `.style-exclude` at the caller's root, one glob per
 line with `#` for comments. A glob with no `/` matches a file name anywhere, one
 with a `/` is anchored at the root, a trailing `/` takes a whole folder, and `**`
 crosses folders. Prefer a folder glob to a list of files.
+
+## The gate
+
+Most workflows are path-filtered, so requiring one of them blocks a pull request
+that never triggers it. `reusable-gate.yml` is one job with no path filter. It
+polls every 30 seconds for the other check runs and commit statuses on the same
+commit, and passes once the set has stayed the same and complete for two polls in
+a row. A failure, cancellation, timeout, `action_required` or `startup_failure`
+fails it. It ignores its own run, skipped and neutral results, and any check
+with `macos` in its name, so a short macOS runner pool never blocks a merge. With
+no other checks, such as a docs-only change where everything is filtered out, it
+passes. `timeout-minutes` (default 120) sets how long it waits.
+
+A caller is one file, `.github/workflows/gate.yml`:
+
+```yaml
+name: Gate
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+  merge_group:
+permissions:
+  checks: read
+  statuses: read
+  contents: read
+jobs:
+  gate:
+    uses: PyDevices/.github/.github/workflows/reusable-gate.yml@main
+```
+
+The check to require is `gate / gate`: the caller's job name, then the
+reusable's.
 
 ## Pages
 
