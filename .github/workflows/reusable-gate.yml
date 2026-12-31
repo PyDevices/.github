@@ -4,15 +4,19 @@ name: Reusable gate
 # path-filtered, so a required check that is one of them never runs on a docs
 # change and blocks the merge. Require this job instead: it has no path filter,
 # waits for every other check on the same commit to finish, and passes only if
-# none failed. It ignores its own run, any check with "macos" in its name, and
-# skipped or neutral results. With no other checks at all it passes. The caller
+# none failed. It ignores every run of its own caller workflow on the commit
+# (so two gates never wait on each other), any check with "macos" in its name,
+# and skipped or neutral results. With no other checks at all it passes. The caller
 # decides the triggers (see docs/reference/workflows.md).
 
 on:
   workflow_call:
     inputs:
       timeout-minutes:
-        description: How long to wait for the other checks before failing
+        description: >-
+          Minutes to wait for the other checks before failing. The job's hard
+          ceiling is 150, so a value above about 145 never reaches the gate's
+          own message.
         default: 120
         type: number
 
@@ -58,13 +62,27 @@ jobs:
               return docs
 
 
+          def gate_job_ids():
+              """Ids of every job in a run of this workflow file on this
+              commit, ours included, so concurrent gates ignore each other."""
+              if not self_run:
+                  return set()
+              path = api(f"repos/{repo}/actions/runs/{self_run}")[0]["path"].split("@")[0]
+              ids = set()
+              for page in api(f"repos/{repo}/actions/runs?head_sha={sha}&per_page=100"):
+                  for wf in page["workflow_runs"]:
+                      if wf["path"].split("@")[0] != path:
+                          continue
+                      for jobs in api(f"repos/{repo}/actions/runs/{wf['id']}/jobs?per_page=100"):
+                          ids.update(j["id"] for j in jobs["jobs"])
+              return ids
+
+
           def snapshot():
-              """Return {name: state} for every other check, state in
-              pending / ok / bad."""
-              own = set()
-              if self_run:
-                  for page in api(f"repos/{repo}/actions/runs/{self_run}/jobs?per_page=100"):
-                      own.update(j["id"] for j in page["jobs"])
+              """Return {key: (name, state)} for every other check, state in
+              pending / ok / bad. Keys are check-run ids, so two checks with
+              the same name stay separate."""
+              own = gate_job_ids()
               seen = {}
               for page in api(f"repos/{repo}/commits/{sha}/check-runs?per_page=100"):
                   for run in page["check_runs"]:
@@ -72,27 +90,26 @@ jobs:
                       if run["id"] in own or "macos" in name.lower():
                           continue
                       if run["status"] != "completed":
-                          seen[name] = "pending"
+                          seen[run["id"]] = (name, "pending")
                       elif run["conclusion"] in BAD:
-                          seen[name] = "bad"
-                      elif run["conclusion"] in IGNORED:
-                          continue
-                      else:
-                          seen[name] = "ok"
+                          seen[run["id"]] = (name, "bad")
+                      elif run["conclusion"] not in IGNORED:
+                          seen[run["id"]] = (name, "ok")
               for page in api(f"repos/{repo}/commits/{sha}/status?per_page=100"):
                   for st in page["statuses"]:
                       name = "status: " + st["context"]
                       if "macos" in name.lower():
                           continue
-                      seen[name] = {"success": "ok", "pending": "pending"}.get(st["state"], "bad")
+                      state = {"success": "ok", "pending": "pending"}.get(st["state"], "bad")
+                      seen[name] = (name, state)
               return seen
 
 
           stable, previous = 0, None
           while True:
               now = snapshot()
-              bad = sorted(n for n, s in now.items() if s == "bad")
-              waiting = sorted(n for n, s in now.items() if s == "pending")
+              bad = sorted(n for n, s in now.values() if s == "bad")
+              waiting = sorted(n for n, s in now.values() if s == "pending")
               print(f"{len(now)} other checks, {len(waiting)} running, {len(bad)} failed", flush=True)
               if bad:
                   print("Failed: " + ", ".join(bad))

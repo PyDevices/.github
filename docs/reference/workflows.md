@@ -166,13 +166,18 @@ permissions:
   checks: read
   statuses: read
   contents: read
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   gate:
-    uses: PyDevices/.github/.github/workflows/reusable-gate.yml@main
+    uses: PyDevices/.github/.github/workflows/reusable-gate.yml@publishing-v39
 ```
 
-The check to require is `gate / gate`: the caller's job name, then the
-reusable's.
+The `concurrency` block cancels a superseded gate when a new commit arrives; the
+gate also ignores any other run of the same caller workflow on its commit, so two
+gates never wait on each other. The check to require is `gate / gate`: the
+caller's job name, then the reusable's.
 
 ## Pages
 
