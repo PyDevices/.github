@@ -152,6 +152,10 @@ with `macos` in its name, so a short macOS runner pool never blocks a merge. Wit
 no other checks, such as a docs-only change where everything is filtered out, it
 passes. `timeout-minutes` (default 120) sets how long it waits.
 
+Each poll makes two API queries (about 240 requests per hour per gate before
+pagination or retries), so gates on several open pull requests can use up
+the repository's shared `GITHUB_TOKEN` rate limit.
+
 A caller is one file, `.github/workflows/gate.yml`:
 
 ```yaml
@@ -177,8 +181,9 @@ jobs:
 
 The `concurrency` block cancels a superseded gate when a new commit arrives; the
 gate also ignores any check named like its own job, so two gates on one commit
-never wait on each other. It works on private repositories too: `actions: read`
-is what lets it read its own run. The check to require is `gate / gate`: the
+never wait on each other. The gate uses `actions: read` to list the jobs in
+its own run. The gate has been verified on public repositories. The check
+to require is `gate / gate`: the
 caller's job name, then the reusable's.
 
 ## Pages

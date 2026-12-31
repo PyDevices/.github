@@ -6,9 +6,9 @@ name: Reusable gate
 # waits for every other check on the same commit to finish, and passes only if
 # none failed. It ignores checks named like its own job (so two gates never wait
 # on each other), any check with "macos" in its name, and skipped or neutral
-# results. With no other checks at all it passes. It works on private
-# repositories (actions: read lets it read its own run). The caller decides the
-# triggers (see docs/reference/workflows.md).
+# results. With no other checks at all it passes. The gate uses actions: read
+# to list the jobs in its own run and has been verified on public repositories.
+# The caller decides the triggers (see docs/reference/workflows.md).
 
 on:
   workflow_call:

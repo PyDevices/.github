@@ -93,6 +93,9 @@ jobs:
 | `PYDEVICES_APP_ID`, `PYDEVICES_APP_PRIVATE_KEY` | Every publishing repository | Mint short-lived GitHub App tokens: to open release PRs, create tags and Releases (so `on: release` fires), dispatch the library index and send the Release Health report |
 | `VSCE_PAT`, `OVSX_PAT` | `mcuctl` only (`publish-vsix.yml`) | VS Marketplace and Open VSX; both optional, the steps skip when unset |
 
+Pushes to `main` with a GitHub App token start matching `push` workflows,
+which pushes made with `GITHUB_TOKEN` skip.
+
 PyPI needs no secret: it uses Trusted Publishing; see
 [publish to PyPI](../guides/publish-to-pypi.md).
 
