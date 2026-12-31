@@ -1,0 +1,133 @@
+name: Reusable gate
+
+# One always-running job for a repository's required check. Most workflows are
+# path-filtered, so a required check that is one of them never runs on a docs
+# change and blocks the merge. Require this job instead: it has no path filter,
+# waits for every other check on the same commit to finish, and passes only if
+# none failed. It ignores checks named like its own job (so two gates never wait
+# on each other), any check with "macos" in its name, and skipped or neutral
+# results. With no other checks at all it passes. It works on private
+# repositories (actions: read lets it read its own run). The caller decides the
+# triggers (see docs/reference/workflows.md).
+
+on:
+  workflow_call:
+    inputs:
+      timeout-minutes:
+        description: >-
+          Minutes to wait for the other checks before failing. The job's hard
+          ceiling is 150, so a value above about 145 never reaches the gate's
+          own message.
+        default: 120
+        type: number
+
+permissions:
+  actions: read
+  checks: read
+  statuses: read
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      SELF_RUN_ID: ${{ github.run_id }}
+      TIMEOUT_MINUTES: ${{ inputs.timeout-minutes }}
+    steps:
+      - name: Wait for the other checks
+        shell: python
+        run: |
+          import json, os, subprocess, sys, time
+
+          repo, sha = os.environ["REPO"], os.environ["SHA"]
+          self_run = os.environ.get("SELF_RUN_ID", "")
+          poll = int(os.environ.get("POLL_SECONDS", "30"))
+          deadline = time.time() + float(os.environ["TIMEOUT_MINUTES"]) * 60
+          BAD = {"failure", "cancelled", "timed_out", "action_required", "startup_failure"}
+          IGNORED = {"skipped", "neutral"}
+
+
+          def api(path):
+              for attempt in range(3):  # a transient failure shouldn't fail a healthy PR
+                  res = subprocess.run(["gh", "api", "--paginate", path],
+                                       capture_output=True, text=True)
+                  if res.returncode == 0:
+                      break
+                  print(f"gh api failed ({res.stderr.strip()[:200]}); retrying", flush=True)
+                  time.sleep(5 * (attempt + 1))
+              else:
+                  sys.exit(f"gh api {path} kept failing")
+              out = res.stdout
+              # --paginate prints one JSON document per page
+              dec, pos, docs = json.JSONDecoder(), 0, []
+              while pos < len(out):
+                  doc, pos = dec.raw_decode(out, pos)
+                  docs.append(doc)
+                  while pos < len(out) and out[pos].isspace():
+                      pos += 1
+              return docs
+
+
+          def own_check_names():
+              """This gate's check-run name, read once. Every gate job's check run
+              carries the same name ("<caller job> / gate"), so ignoring it skips
+              this gate and any concurrent one on the commit. Other jobs in the
+              caller's workflow are still waited for."""
+              if not self_run:
+                  return set()
+              pages = api(f"repos/{repo}/actions/runs/{self_run}/jobs?per_page=100")
+              return {j["name"] for page in pages for j in page["jobs"]
+                      if j["name"] == "gate" or j["name"].endswith(" / gate")}
+
+
+          def snapshot():
+              """Return {key: (name, state)} for every other check, state in
+              pending / ok / bad. Keys are check-run ids, so two checks with
+              the same name stay separate."""
+              seen = {}
+              for page in api(f"repos/{repo}/commits/{sha}/check-runs?per_page=100"):
+                  for run in page["check_runs"]:
+                      name = run["name"]
+                      if name in own or "macos" in name.lower():
+                          continue
+                      if run["status"] != "completed":
+                          seen[run["id"]] = (name, "pending")
+                      elif run["conclusion"] in BAD:
+                          seen[run["id"]] = (name, "bad")
+                      elif run["conclusion"] not in IGNORED:
+                          seen[run["id"]] = (name, "ok")
+              for page in api(f"repos/{repo}/commits/{sha}/status?per_page=100"):
+                  for st in page["statuses"]:
+                      name = "status: " + st["context"]
+                      if "macos" in name.lower():
+                          continue
+                      state = {"success": "ok", "pending": "pending"}.get(st["state"], "bad")
+                      seen[name] = (name, state)
+              return seen
+
+
+          own = own_check_names()
+          stable, previous = 0, None
+          while True:
+              now = snapshot()
+              bad = sorted(n for n, s in now.values() if s == "bad")
+              waiting = sorted(n for n, s in now.values() if s == "pending")
+              print(f"{len(now)} other checks, {len(waiting)} running, {len(bad)} failed", flush=True)
+              if bad:
+                  print("Failed: " + ", ".join(bad))
+                  sys.exit(1)
+              # Workflows can start late: settle only after two identical polls
+              # in which everything is complete.
+              stable = stable + 1 if (now == previous and not waiting) else 0
+              previous = now
+              if stable >= 2:
+                  print("All other checks finished and none failed.")
+                  break
+              if time.time() > deadline:
+                  print("Timed out waiting for: " + ", ".join(waiting or ["a stable set of checks"]))
+                  sys.exit(1)
+              time.sleep(poll)
