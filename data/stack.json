@@ -127,7 +127,8 @@
   "repos_not_listed": {
     "workspace": "private",
     ".github": "our plumbing, so readers are never sent there",
-    "apps.omnipython.org": "publishes the all-apps page; the apps it runs have their own rows"
+    "apps.omnipython.org": "publishes the all-apps page; the apps it runs have their own rows",
+    "games": "Gamekit is listed under OmniPython until its packages move to Games"
   },
   "retired": {
     "omnipython-core": "a MIP compatibility alias for omnipython",
@@ -240,7 +241,7 @@
     {"name": "endpointkit.providers.bt", "group": "network", "does": "Get internet through a paired phone's Bluetooth tethering, chosen from a picker as an `endpointkit` endpoint.", "repo": "omnipython", "path": "packages/endpointkit/endpointkit/providers/bt.py", "get": ["mip:endpointkit", "pip:omnipython", "firmware"], "runs": "Stock MP on the Pico W and Pico 2 W", "simpletest": "examples/bt_simpletest.py"},
     {"name": "endpointkit.providers.btdevice", "group": "network", "does": "Make the board a Bluetooth keyboard, mouse or gamepad to a computer or phone, from a picker, as `endpointkit` endpoints.", "repo": "omnipython", "path": "packages/endpointkit/endpointkit/providers/btdevice.py", "get": ["mip:endpointkit", "pip:omnipython", "firmware"], "runs": "OmniPython MP with btclassic", "simpletest": "examples/btdevice_simpletest.py"},
     {"name": "boardssdp", "group": "network", "does": "List a board in computers' Network folder, where a double click opens its page, and find boards, TVs and routers on the network.", "repo": "omnipython", "path": "lib/boardssdp.py", "get": ["mip:omnipython", "pip:omnipython", "firmware", "clone"], "runs": "Stock MP, CP (finding only), Desktop", "simpletest": "examples/ssdp_simpletest.py"},
-    {"name": "boardweb", "group": "network", "does": "Serve board services such as `RemoteDisplay` and `hmilink` on one HTTP server, each at its own path. Use `boardssdp` to announce the board once in computers' Network folder.", "repo": "omnipython", "path": "lib/boardweb.py", "get": ["mip:omnipython", "pip:omnipython", "firmware"], "runs": "Stock MP, Desktop", "simpletest": "examples/boardweb_simpletest.py"},
+    {"name": "httpserver", "group": "network", "does": "Serve board services such as `RemoteDisplay` and `hmilink` on one HTTP server, each at its own path. Use `boardssdp` to announce the board once in computers' Network folder.", "repo": "omnipython", "path": "lib/httpserver.py", "get": ["mip:omnipython", "pip:omnipython", "firmware"], "runs": "Stock MP, Desktop", "simpletest": "examples/httpserver_simpletest.py"},
     {"name": "netsockets", "group": "network", "does": "Open and read sockets the same way on MicroPython, CircuitPython's `socketpool` and a desktop.", "repo": "omnipython", "path": "lib/netsockets.py", "get": ["mip:omnipython", "pip:omnipython", "firmware", "clone"], "runs": "Stock MP, CP, Desktop", "simpletest": "examples/sockets_simpletest.py"},
     {"name": "mdns", "group": "network", "does": "Announce what a device offers on the network, and find what others offer, with CircuitPython's API.", "repo": "omnipython-builds", "path": "modules/mdns", "guide": "omnipython:docs/guides/mdns.md", "get": ["firmware"], "runs": "OmniPython MP", "simpletest": "modules/mdns/examples/mdns_simpletest.py"},
     {"name": "openthread", "group": "network", "does": "Make a board a Thread network node on its own 802.15.4 radio: form or join a network and send UDP between nodes.", "repo": "omnipython-builds", "path": "modules/openthread", "get": ["firmware"], "runs": "OmniPython MP on the ESP32-S31", "simpletest": "modules/openthread/examples/openthread_simpletest.py"},
