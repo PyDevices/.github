@@ -109,25 +109,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: No local-path calls in any reusable workflow
-        run: |
-          set -euo pipefail
-          if grep -nE '^\s*uses:\s*\./' .github/workflows/reusable-*.yml; then
-            echo "::error::a reusable workflow calls a sibling by ./ path; that resolves against the consumer's repo (.github#47)"
-            exit 1
-          fi
-          echo "OK: no ./ calls"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - run: python3 -m pip install --disable-pip-version-check pyyaml
+
       - name: Every sibling ref and tools-ref default names one tag
-        run: |
-          set -euo pipefail
-          tags=$(grep -ohE '(\.yml@|default: )publishing-v[0-9]+' .github/workflows/reusable-*.yml \
-                 | sed 's/.*publishing-/publishing-/' | sort -u)
-          count=$(printf '%s\n' "$tags" | grep -c .)
-          if [ "$count" -ne 1 ]; then
-            echo "::error::the reusables' refs name $count tags: $(echo "$tags" | tr '\n' ' ')"
-            exit 1
-          fi
-          echo "OK: every ref is $tags"
+        run: python3 scripts/publishing_refs.py
 
   ruff:
     runs-on: ubuntu-latest
@@ -150,6 +139,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+
+      - run: python3 -m pip install --disable-pip-version-check pyyaml
 
       - name: Run publishing-script unit tests
         run: python3 -m unittest discover -s tests -v
