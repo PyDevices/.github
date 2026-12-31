@@ -157,18 +157,18 @@ def has_ref(repo_dir, ref):
     shallow clone lacks it."""
     def known():
         return subprocess.run(['git', '-C', repo_dir, 'rev-parse', '--verify', '--quiet',
-                               f'{ref}^{{commit}}'], capture_output=True).returncode == 0
+                               f'{ref}^{{commit}}'], check=False, capture_output=True).returncode == 0
     if known():
         return True
     subprocess.run(['git', '-C', repo_dir, 'fetch', '--quiet', '--depth', '1', 'origin',
-                    'tag', ref, '--no-tags'], capture_output=True)
+                    'tag', ref, '--no-tags'], check=False, capture_output=True)
     return known()
 
 
 def holds_something_at(repo_dir, ref, path):
     """`holds_something` for ``path`` as it was at ``ref`` in the checkout's history."""
     listing = subprocess.run(['git', '-C', repo_dir, 'ls-tree', '-r', '--name-only', ref,
-                              '--', path], capture_output=True, text=True)
+                              '--', path], check=False, capture_output=True, text=True)
     if listing.returncode:
         return False
     for name in listing.stdout.splitlines():
