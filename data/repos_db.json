@@ -1069,7 +1069,7 @@
       "shape": "round",
       "apps": ["info", "perch", "weather"]
     },
-    "hero_note": "Install it with pip on a desktop or omip on a board: <a href=\"https://docs.omnipython.org/en/latest/install.html\">the install page</a> has the line for each. Or try it first, with nothing installed: Clock on this page is Python running in your browser, and every app in the <a href=\"https://gallery.omnipython.org/\">gallery</a> runs the same way.",
+    "hero_note": "Install it with pip on a desktop or omip on a board: <a href=\"https://docs.omnipython.org/en/latest/install.html\">the install page</a> has the line for each. Or try it first, with nothing installed: Clock on this page is Python running in your browser, and every app in the <a href=\"https://gallery.omnipython.org/\">gallery</a> runs the same way. Stock MicroPython boards can add compiled modules too: the <a href=\"/native-modules/\">Native Modules catalogue</a> is searchable.",
     "buttons": [
       {
         "label": "Get started",
