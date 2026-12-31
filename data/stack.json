@@ -48,13 +48,6 @@
     {"repo": "omnipython-lvgl", "glob": "python/*.py"}
   ],
   "not_listed": {
-    "omnipython-builds:modules/gifio": "the firmware recipe for gifio, listed from its own repository",
-    "omnipython-builds:modules/ttfio": "the firmware recipe for ttfio, listed from its own repository",
-    "omnipython-builds:modules/qrio": "the firmware recipe for qrio, listed from its own repository",
-    "omnipython-builds:modules/pngio": "the firmware recipe for pngio, listed from its own repository",
-    "omnipython-builds:modules/svgio": "the firmware recipe for svgio, listed from its own repository",
-    "omnipython-builds:modules/pymunk": "the firmware recipe for pymunk, listed from its own repository",
-    "omnipython-builds:modules/picotts": "the firmware recipe for picotts, listed from its own repository",
     "omnipython-builds:modules/jpegio": "the firmware recipe for jpegio, listed from its own repository",
     "omnipython-builds:modules/pixelops": "the firmware recipe for pixelops, listed from its own repository",
     "omnipython-builds:modules/tsmux": "the firmware recipe for tsmux, listed from its own repository",
