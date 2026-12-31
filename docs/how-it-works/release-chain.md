@@ -75,8 +75,8 @@ startup with no jobs. Three reusables also check out this repository's
 `scripts/` at `publishing-tools-ref`, so that default has to name the same tag
 too. Keeping every one of those references equal to the tag being cut is
 mechanical work, which is why `scripts/cut_publishing_tag.sh` is the only way
-a tag is cut: it rewrites them all, commits that one change and tags the same
-commit. The `sibling-refs` job in `checks.yml` refuses a tree where any
+a tag is cut: it rewrites them all, merges that one change through a pull
+request once the gate passes, and tags the merge commit. The `sibling-refs` job in `checks.yml` refuses a tree where any
 disagree or use `./`.
 
 ## What the `omnipython` release contains
