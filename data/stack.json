@@ -48,9 +48,6 @@
     {"repo": "omnipython-lvgl", "glob": "python/*.py"}
   ],
   "not_listed": {
-    "omnipython-builds:modules/jpegio": "the firmware recipe for jpegio, listed from its own repository",
-    "omnipython-builds:modules/pixelops": "the firmware recipe for pixelops, listed from its own repository",
-    "omnipython-builds:modules/tsmux": "the firmware recipe for tsmux, listed from its own repository",
     "omnipython:packages/usb": "a folder of packages, each with its own row",
     "omnipython:packages/appdev": "the install manifest for lib/appdev, listed from lib/",
     "omnipython:packages/alarm": "the install manifest for lib/alarm.py, listed from lib/",
