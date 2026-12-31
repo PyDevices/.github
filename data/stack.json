@@ -48,6 +48,7 @@
     {"repo": "omnipython-lvgl", "glob": "python/*.py"}
   ],
   "not_listed": {
+    "omnipython-builds:modules/pngio": "the firmware recipe for pngio, listed from its own repository",
     "omnipython:packages/usb": "a folder of packages, each with its own row",
     "omnipython:packages/appdev": "the install manifest for lib/appdev, listed from lib/",
     "omnipython:packages/alarm": "the install manifest for lib/alarm.py, listed from lib/",
@@ -165,7 +166,7 @@
     {"name": "gifio for CPython", "group": "display", "does": "Use the `gifio` API on a desktop, over Pillow.", "repo": "omnipython", "path": "utils/gifio.py", "get": ["pip:omnipython-desktop"], "runs": "Desktop"},
     {"name": "jpegio", "group": "display", "does": "Decode and encode JPEG, with CircuitPython's `JpegDecoder` API.", "repo": "omnipython-builds", "path": "modules/jpegio", "get": ["firmware", "mip:jpegio"], "runs": "OmniPython MP, Stock MP on Unix x64, CP, Web", "simpletest": "modules/jpegio/examples/jpegio_simpletest.py"},
     {"name": "jpegio for CPython", "group": "display", "does": "Use the `jpegio` API on a desktop.", "repo": "omnipython", "path": "utils/jpegio.py", "get": ["pip:omnipython-desktop"], "runs": "Desktop"},
-    {"name": "pngio", "group": "display", "does": "Turn an RGB565 framebuffer into a PNG and back.", "repo": "omnipython-builds", "path": "modules/pngio", "get": ["firmware", "mip:pngio"], "runs": "Stock MP, CP, Web", "simpletest": "modules/pngio/examples/pngio_simpletest.py"},
+    {"name": "pngio", "group": "display", "does": "Turn an RGB565 framebuffer into a PNG and back.", "repo": "pngio", "path": "README.md", "get": ["firmware", "mip:pngio"], "runs": "Stock MP, CP, Web", "simpletest": "examples/pngio_simpletest.py"},
     {"name": "pngio for CPython", "group": "display", "does": "Use the `pngio` API on a desktop, over Pillow.", "repo": "omnipython", "path": "utils/pngio.py", "get": ["pip:omnipython-desktop"], "runs": "Desktop"},
     {"name": "ttfio", "group": "display", "does": "Draw TrueType glyphs, such as icons, from a font frozen in flash.", "repo": "omnipython-builds", "path": "modules/ttfio", "get": ["firmware", "mip:ttfio"], "runs": "Stock MP", "simpletest": "modules/ttfio/examples/ttfio_simpletest.py"},
     {"name": "ttfio for CPython", "group": "display", "does": "Use the `ttfio` API on a desktop, over FreeType, or in Pyodide, over Pillow's FreeType.", "repo": "omnipython", "path": "utils/ttfio.py", "get": ["pip:omnipython-desktop"], "runs": "Desktop, Web"},
