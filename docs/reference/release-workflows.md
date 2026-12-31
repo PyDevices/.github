@@ -100,7 +100,9 @@ PyPI needs no secret: it uses Trusted Publishing; see
 
 `publishing-vN` tags carry the reusable workflows. They're immutable: a tag
 ruleset named "publishing tags are immutable" blocks moving or deleting one.
-Install PyYAML in the environment you use to cut a tag. Cut a new one with `scripts/cut_publishing_tag.sh N` from a clean `main`.
+Install PyYAML in the environment you use to cut a tag, and sign `gh` in. Cut a new one with `scripts/cut_publishing_tag.sh N` from a clean `main`.
+
+`main` takes only changes whose `gate / gate` check passed, so the script sends the ref rewrite through a pull request. It pushes the rewrite on a `publishing/publishing-vN` branch, opens the pull request and checks that it holds that one commit and nothing else. Then it waits for the gate (150 minutes at most; set `WAIT_MINUTES` to change that), squash-merges pinned to the commit it pushed, and tags the merge commit. If the gate fails or times out, it stops with the pull request open and no tag. When every ref already names the tag, it tags `main` as it stands.
 
 There's no single current tag; each caller sits on the tag it was last moved
 to. To see which, in a clone of a repository:
