@@ -67,6 +67,7 @@ when their chosen version file changes.
 | `install-dependencies` | `pure-python` only: install dependencies before the smoke test |
 | `checkout-submodules` | Check out submodules before building |
 | `mip-profile` | A library-index profile, or a comma-separated list when a repository publishes several packages; empty skips the library index |
+| `firmware-canary` | Set to `true` to notify the firmware canary after the release assets and any requested library-index publication are ready. Defaults to `false` |
 | `release-ref` | An exact `vX.Y.Z` tag, for a `workflow_dispatch` retry; empty on a release event |
 | `working-directory` | `pure-python` only: the directory with `pyproject.toml` |
 | `pypi-publish` | Send every release, pre-releases included, to PyPI; see [publish to PyPI](../guides/publish-to-pypi.md) |
@@ -86,11 +87,26 @@ jobs:
     secrets: inherit
 ```
 
+## Notify the firmware canary from a natmod release
+
+Add this job to your `natmod.yml` to notify the canary after `release`
+succeeds. Use the publishing tag that carries the notification workflow.
+The notification sends your repository name and the release tag.
+
+```yaml
+  notify-firmware-canary:
+    needs: release
+    uses: PyDevices/.github/.github/workflows/reusable-notify-firmware-canary.yml@publishing-vN
+    with:
+      tag: ${{ inputs.tag }}
+    secrets: inherit
+```
+
 ## Secrets
 
 | Secret | Where | Purpose |
 |---|---|---|
-| `PYDEVICES_APP_ID`, `PYDEVICES_APP_PRIVATE_KEY` | Every publishing repository | Mint short-lived GitHub App tokens: to open release PRs, create tags and Releases (so `on: release` fires), dispatch the library index and send the Release Health report |
+| `PYDEVICES_APP_ID`, `PYDEVICES_APP_PRIVATE_KEY` | Every publishing repository | Mint short-lived GitHub App tokens: to open release PRs, create tags and Releases (so `on: release` fires), dispatch the library index, notify the firmware canary and send the Release Health report |
 | `VSCE_PAT`, `OVSX_PAT` | `mcuctl` only (`publish-vsix.yml`) | VS Marketplace and Open VSX; both optional, the steps skip when unset |
 
 Pushes to `main` with a GitHub App token start matching `push` workflows,

@@ -1,0 +1,53 @@
+name: Notify firmware canary
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Published release tag, including the v prefix and any pre-release suffix
+        required: true
+        type: string
+      repository:
+        description: Source repository in owner/name form
+        default: ${{ github.repository }}
+        type: string
+    secrets:
+      PYDEVICES_APP_ID:
+        required: false
+      PYDEVICES_APP_PRIVATE_KEY:
+        required: false
+
+permissions: {}
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Mint App token
+        id: app-token
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.PYDEVICES_APP_ID }}
+          private-key: ${{ secrets.PYDEVICES_APP_PRIVATE_KEY }}
+          owner: PyDevices
+          repositories: omnipython-builds
+      - name: Dispatch firmware canary
+        id: dispatch
+        if: steps.app-token.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          SOURCE_REPOSITORY: ${{ inputs.repository }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          gh api --method POST repos/PyDevices/omnipython-builds/dispatches \
+            -f event_type=module-release \
+            -f "client_payload[repository]=$SOURCE_REPOSITORY" \
+            -f "client_payload[tag]=$RELEASE_TAG"
+      - name: Warn if the canary was not notified
+        if: ${{ !cancelled() && steps.dispatch.outcome != 'success' }}
+        run: echo "::warning::Could not notify the firmware canary. Check the App token and dispatch steps."

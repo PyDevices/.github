@@ -57,6 +57,10 @@ on:
           library index
         default: ""
         type: string
+      firmware-canary:
+        description: Notify the firmware canary after publishing the release
+        default: false
+        type: boolean
       release-ref:
         description: Exact vX.Y.Z tag, for a workflow_dispatch retry. Empty on
           a release event, where the tag comes from the event itself.
@@ -231,6 +235,20 @@ jobs:
       - name: Hand production PyPI to the caller
         id: decide
         run: echo "publish=true" >> "$GITHUB_OUTPUT"
+
+  notify-firmware-canary:
+    needs: [prepare-release, attach-release-assets, request-mip-publication]
+    if: >-
+      ${{ !cancelled()
+      && inputs.firmware-canary
+      && github.event.inputs.dry-run != 'true'
+      && needs.attach-release-assets.result == 'success'
+      && (needs.request-mip-publication.result == 'success'
+          || needs.request-mip-publication.result == 'skipped') }}
+    uses: PyDevices/.github/.github/workflows/reusable-notify-firmware-canary.yml@publishing-v41
+    with:
+      tag: ${{ needs.prepare-release.outputs.release-ref }}
+    secrets: inherit
 
   report-release-health:
     # Feed the Release Health dashboard in PyDevices/.github regardless of
