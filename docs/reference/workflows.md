@@ -15,6 +15,7 @@ Inputs, secrets and tags are in [release workflows](release-workflows.md).
 | `reusable-publish-release-packages.yml` | The whole release chain: resolve the tag, build, attach assets, request library-index publication, tell the caller to publish to PyPI, report health |
 | `reusable-report-pypi-result.yml` | Report a caller-side PyPI upload to Release Health ([why the upload is caller-side](../guides/publish-to-pypi.md)) |
 | `reusable-verify-release.yml` | After the caller's PyPI upload, install the release from PyPI in a clean venv and check the GitHub release's wheels and sdist match PyPI's ([verify the release](../guides/publish-to-pypi.md#verify-the-release)) |
+| `reusable-dependency-bounds.yml` | Run a package's tests twice in fresh environments: once with its runtime requirements at their declared minimums, once at their latest ([dependency bounds](#dependency-bounds)) |
 | `reusable-build-pure-python-distribution.yml` | sdist and wheel for a pure-Python package |
 | `reusable-build-native-and-wasm-wheels.yml` | cibuildwheel: Linux, Windows, Android and Pyodide wasm32 |
 | `reusable-build-omnipython-distributions.yml` | The `omnipython` and `omnipython-desktop` distributions, derived from `lib/` and `utils/` |
@@ -210,6 +211,50 @@ The events that re-run the gate come from the default branch's copy of
 repository to it from the polling gate, gets no re-evaluation of its own: once
 its other checks finish, re-run its `gate / evaluate` job
 (`gh run rerun <run id>`) and `gate / gate` takes its verdict.
+
+## Dependency bounds
+
+A package's declared minimums rot quietly: tests run against whatever is
+newest, so nothing notices when `numpy>=1.20` stops installing on the Python
+the package supports. `reusable-dependency-bounds.yml` runs the tests twice.
+The `lowest` job installs the runtime requirements from `pyproject.toml` at
+their declared minimums (`uv --resolution lowest-direct`), then the
+`install-target`'s extras, such as the test tools, at their latest. The
+`latest` job installs everything at its newest. Each job prints the
+`omnipython*` versions it got.
+
+A caller, run when the requirements change and once a week:
+
+```yaml
+name: Dependency bounds
+on:
+  pull_request:
+    paths: [pyproject.toml, requirements.txt, .github/workflows/dependency-bounds.yml]
+  schedule:
+    - cron: "27 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bounds:
+    uses: PyDevices/.github/.github/workflows/reusable-dependency-bounds.yml@publishing-vN
+    with:
+      python-version: "3.12"
+      lowest-python-version: "3.11"
+      install-target: ".[dev]"
+      test-command: python -m pytest -q
+```
+
+| Input | Default | What it does |
+|---|---|---|
+| `python-version` | required | Python for the `latest` job, and for `lowest` unless `lowest-python-version` is set |
+| `lowest-python-version` | `""` | Python for the `lowest` job: the oldest one the package supports |
+| `install-target` | required | The project directory, with extras: `.[dev]` |
+| `test-command` | required | Run with bash in the installed environment |
+| `floors-file` | `""` | A JSON file of package names and versions, optionally under a `floors` key; the `lowest` job fails unless each installed version equals its entry |
+| `allow-prereleases` | `false` | Let the `latest` job pick up pre-releases |
 
 ## Pages
 

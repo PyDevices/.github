@@ -1,0 +1,115 @@
+name: Reusable dependency bounds
+
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        description: Python version for the latest check, and for the lowest check unless lowest-python-version is set
+        required: true
+        type: string
+      lowest-python-version:
+        description: Python version for the lowest check; the oldest Python the floors must work on
+        default: ""
+        type: string
+      install-target:
+        description: Local project directory with optional extras, such as .[dev]
+        required: true
+        type: string
+      test-command:
+        description: Bash command to run in the installed environment
+        required: true
+        type: string
+      floors-file:
+        description: Optional JSON file mapping package names to versions, with or without a floors key
+        default: ""
+        type: string
+      allow-prereleases:
+        description: Include pre-releases in the latest check
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-bounds:
+    name: Dependency bounds (${{ matrix.resolution }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        resolution: [lowest, latest]
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.resolution == 'lowest' && inputs.lowest-python-version || inputs.python-version }}
+
+      - name: Install dependencies in a fresh environment
+        env:
+          INSTALL_TARGET: ${{ inputs.install-target }}
+          RESOLUTION: ${{ matrix.resolution }}
+          ALLOW_PRERELEASES: ${{ inputs.allow-prereleases }}
+        run: |
+          python -m pip install --disable-pip-version-check uv packaging
+          uv venv --python "$(command -v python)" "$RUNNER_TEMP/dependency-bounds"
+          venv_python="$RUNNER_TEMP/dependency-bounds/bin/python"
+          if [[ "$RESOLUTION" == lowest ]]; then
+            # Runtime requirements at their declared minimums: loading them
+            # directly makes them roots, so lowest-direct applies to each one.
+            project_dir=${INSTALL_TARGET%%\[*}
+            # The declared minimum can itself be a pre-release.
+            uv pip install --python "$venv_python" --resolution lowest-direct --prerelease allow \
+              -r "$project_dir/pyproject.toml"
+            # Hold them there while extras (test tools) install at their latest.
+            uv pip freeze --python "$venv_python" > "$RUNNER_TEMP/runtime-floors.txt"
+            uv pip install --python "$venv_python" -c "$RUNNER_TEMP/runtime-floors.txt" -- "$INSTALL_TARGET"
+          elif [[ "$ALLOW_PRERELEASES" == true ]]; then
+            uv pip install --python "$venv_python" --prerelease allow -- "$INSTALL_TARGET"
+          else
+            uv pip install --python "$venv_python" --prerelease disallow -- "$INSTALL_TARGET"
+          fi
+
+      - name: Report versions and check declared floors
+        env:
+          FLOORS_FILE: ${{ matrix.resolution == 'lowest' && inputs.floors-file || '' }}
+        run: |
+          uv pip list --python "$RUNNER_TEMP/dependency-bounds/bin/python" --format json > "$RUNNER_TEMP/dependency-versions.json"
+          python - "$RUNNER_TEMP/dependency-versions.json" <<'PY'
+          import json
+          import os
+          import sys
+          from pathlib import Path
+
+          from packaging.utils import canonicalize_name
+          from packaging.version import Version
+
+          packages = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          versions = {canonicalize_name(item["name"]): item["version"] for item in packages}
+          for name, version in sorted(versions.items()):
+              if name.startswith("omnipython"):
+                  print(f"{name}=={version}")
+
+          if floors_file := os.environ["FLOORS_FILE"]:
+              data = json.loads(Path(floors_file).read_text(encoding="utf-8"))
+              floors = data.get("floors", data)
+              mismatches = []
+              for package, floor in sorted(floors.items()):
+                  installed = versions.get(canonicalize_name(package))
+                  if installed is None or Version(installed) != Version(floor):
+                      mismatches.append(f"{package}: expected {floor}, got {installed or 'not installed'}")
+              if mismatches:
+                  sys.exit("\n".join(mismatches))
+          PY
+
+      - name: Test
+        env:
+          TEST_COMMAND: ${{ inputs.test-command }}
+        run: |
+          source "$RUNNER_TEMP/dependency-bounds/bin/activate"
+          bash -eo pipefail -c "$TEST_COMMAND"
