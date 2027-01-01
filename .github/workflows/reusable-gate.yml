@@ -16,11 +16,10 @@ name: Reusable gate
 # success. A commit with no other checks passes. It ignores its own names, any
 # check or job with "macos" in its name, and skipped or neutral results. A
 # scheduled run re-evaluates open pull requests and the default branch, in case
-# an event was missed. Re-running a finished workflow raises no event, so the
-# gate keeps its last result until that workflow completes again. It never
-# checks out code, so it is safe under
-# pull_request_target. The caller decides the triggers (see
-# docs/reference/workflows.md).
+# # an event was missed, or a fork's pull request whose read-only token couldn't
+# post. Re-running a finished workflow raises no event, so the gate keeps its
+# last result until that workflow completes again. It never checks out code.
+# The caller decides the triggers (see docs/reference/workflows.md).
 
 on:
   workflow_call:
@@ -71,7 +70,7 @@ jobs:
           ACTIVE_RUN = {"queued", "in_progress", "waiting", "requested", "pending"}
 
 
-          def gh(*args, body=None):
+          def gh(*args, body=None, soft=False):
               for attempt in range(3):  # a transient failure shouldn't fail a healthy PR
                   res = subprocess.run(["gh", "api", *args], input=body,
                                        capture_output=True, text=True)
@@ -79,6 +78,8 @@ jobs:
                       return res.stdout
                   print(f"gh api failed ({res.stderr.strip()[:200]}); retrying", flush=True)
                   time.sleep(5 * (attempt + 1))
+              if soft:
+                  return None
               sys.exit(f"gh api {' '.join(args)} kept failing")
 
 
@@ -180,6 +181,13 @@ jobs:
               return run["conclusion"] if run["status"] == "completed" else run["status"]
 
 
+          def send(*args, body):
+              # A fork or Dependabot pull request has a read-only token; a later
+              # workflow_run or scheduled evaluation posts for it instead.
+              if gh(*args, body=body, soft=event == "pull_request") is None:
+                  print("Couldn't post with this token; a later evaluation will.", flush=True)
+
+
           def post(sha, state, text):
               """A completed check run can be patched to another conclusion, but
               not back to in_progress (the API ignores that), so a return to
@@ -193,24 +201,23 @@ jobs:
                           "status": "in_progress" if state == "in_progress" else "completed"}
                   if state != "in_progress":
                       body["conclusion"] = state
-                  gh("-X", "POST", f"repos/{repo}/check-runs", "--input", "-", body=json.dumps(body))
+                  send("-X", "POST", f"repos/{repo}/check-runs", "--input", "-", body=json.dumps(body))
               else:
                   body = {"status": "completed", "conclusion": state, "output": out}
-                  gh("-X", "PATCH", f"repos/{repo}/check-runs/{old['id']}", "--input", "-", body=json.dumps(body))
+                  send("-X", "PATCH", f"repos/{repo}/check-runs/{old['id']}", "--input", "-", body=json.dumps(body))
 
 
           def targets():
               if event != "schedule":
                   return [os.environ["SHA"]]
-              # Backstop for a missed event: every open PR head, plus the default
-              # branch head when its gate is missing or unfinished.
+              # Backstop for a missed event: every open PR head and the default
+              # branch head whose gate is missing or unfinished.
               shas = []
               for page in pages(f"repos/{repo}/pulls?state=open&per_page=100"):
                   shas += [p["head"]["sha"] for p in page]
-              head = json.loads(gh(f"repos/{repo}/commits/{os.environ['DEFAULT_BRANCH']}"))["sha"]
-              if state_of(latest_gate(head)) in (None, "in_progress"):
-                  shas.append(head)
-              return list(dict.fromkeys(shas))
+              shas.append(json.loads(gh(f"repos/{repo}/commits/{os.environ['DEFAULT_BRANCH']}"))["sha"])
+              return [s for s in dict.fromkeys(shas)
+                      if state_of(latest_gate(s)) in (None, "in_progress")]
 
 
           for sha in targets():

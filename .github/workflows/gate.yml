@@ -1,8 +1,8 @@
 name: Gate
-# pull_request_target runs from the base branch with a write token, even for
-# forks. Public repositories block it unless an Actions policy allows the event.
+# A fork or Dependabot pull request gets a read-only token, so its verdict is
+# posted by the workflow_run or scheduled evaluation instead.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
   push:
     branches: [main]
@@ -27,4 +27,4 @@ concurrency:
 jobs:
   gate:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.name != 'Gate'
-    uses: PyDevices/.github/.github/workflows/reusable-gate.yml@publishing-v39
+    uses: ./.github/workflows/reusable-gate.yml
