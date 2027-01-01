@@ -35,7 +35,7 @@ on:
         default: 300
         type: number
       publishing-tools-ref:
-        default: refs/tags/publishing-v41
+        default: refs/tags/publishing-v42
         type: string
 
 permissions:
