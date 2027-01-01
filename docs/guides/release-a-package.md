@@ -108,13 +108,14 @@ publish workflow again with the existing tag:
 ```bash
 gh workflow run publish-release-packages.yml \
   --repo PyDevices/<repository> \
+  --ref vX.Y.Z \
   -f release-ref=vX.Y.Z
 ```
 
 The workflow checks out that tag and validates it again, and PyPI uploads
 use `skip-existing: true`, so a partial upload completes without replacing
-files PyPI already took. A retry that needs PyPI runs on the tag, not `main`
-([why](publish-to-pypi.md#the-two-caller-jobs)).
+files PyPI already took. For a publish retry, the selected ref and the
+`release-ref` input must name the same release tag.
 
 If only the library index's run in `PyDevices/lib` or its Pages deployment
 failed, rerun its failed jobs:
