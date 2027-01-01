@@ -206,6 +206,12 @@ cancelled Gate runs in the list are normal. `timeout-minutes` is still
 accepted and no longer used. `runs-on` picks the runner, a label or a JSON
 array of labels.
 
+The events that re-run the gate come from the default branch's copy of
+`gate.yml`. So the pull request that first adds this caller, or moves a
+repository to it from the polling gate, gets no re-evaluation of its own: once
+its other checks finish, re-run its `gate / evaluate` job
+(`gh run rerun <run id>`) and `gate / gate` takes its verdict.
+
 ## Pages
 
 | Repository | What it serves |
