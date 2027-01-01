@@ -41,7 +41,7 @@ on:
         type: boolean
         default: true
       publishing-tools-ref:
-        default: refs/tags/publishing-v39
+        default: refs/tags/publishing-v40
         type: string
     outputs:
       release-only:
