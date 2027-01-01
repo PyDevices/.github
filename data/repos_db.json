@@ -58,7 +58,7 @@
           {
             "title": "Write your own in PyDevices Workbench",
             "glyph": "workbench",
-            "href": "https://workbench.pydevices.com/",
+            "href": "https://workbench.pydevices.com/?vm=1",
             "text": "An editor and a simulated board in your browser: write a program, run it on the simulator, then send it to a real board.",
             "action": "Open Workbench",
             "where": "On workbench.pydevices.com"

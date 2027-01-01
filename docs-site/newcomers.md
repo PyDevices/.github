@@ -10,13 +10,19 @@ Every program there is a real OmniPython example running as MicroPython in your
 browser, with the same code a board would run. Pick one that draws, one that
 reacts to the mouse and one that uses widgets, and read the code beside it.
 
-## 2. Run it on your desktop
+## 2. Write and run a program in your browser
+
+Open [PyDevices Workbench](https://workbench.pydevices.com/?vm=1) to start the simulator.
+Choose a Python example in the file tree, press **Run**, then edit it and run
+it again. The simulated display and Python prompt are on the same page.
+
+## 3. Run it on your desktop
 
 [Install](install.md) `omnipython-desktop` and run an example from
 [gallery](https://github.com/PyDevices/gallery). A window
 opens and your program draws into it, which is the quickest way to try an idea.
 
-## 3. Learn the three layers
+## 4. Learn the three layers
 
 Most programs use these libraries stacked on the display:
 
@@ -30,7 +36,7 @@ that the core can carry a UI framework, and it isn't part of release firmware.
 
 Each library's section starts with its own install page and first program.
 
-## 4. Move it to a board
+## 5. Move it to a board
 
 The board you own has a `board_config` that sets up its display and touch, so
 the program you ran on the desktop starts the same way on the board. The
