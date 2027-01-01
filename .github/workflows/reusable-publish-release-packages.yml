@@ -6,13 +6,13 @@
 # workflow_dispatch retry contract existed once per repo; only the build kind
 # and a few names actually differed.
 #
-# The four sibling workflows below are pinned to THIS file's own tag, by full
+# The sibling workflows below are pinned to THIS file's own tag, by full
 # path. A local `./` reference does not do what .github#26 hoped: when a
 # consumer calls this coordinator at @publishing-vN, `./` resolves against the
 # CONSUMER's repository, and the run dies at startup with zero jobs
 # (publishing-v10, omnipython v0.5.0, .github#47). So the refs are literal and
 # the tag name is repeated below, and `scripts/cut_publishing_tag.sh` is the
-# only way a tag is cut: it rewrites these four refs to the new tag in the
+# only way a tag is cut: it rewrites these refs to the new tag in the
 # same commit it tags, and the `sibling-refs` job in checks.yml refuses a
 # tree where they disagree with each other or use `./`.
 
@@ -110,6 +110,8 @@ jobs:
       prerelease: ${{ steps.release.outputs.prerelease }}
       dist-artifact: dist-${{ inputs.distribution-name }}-${{ steps.release.outputs.version }}
     steps:
+      # A dispatch with dry-run set to true skips this check, so a caller
+      # with a dry-run input must not call this workflow on a dry run.
       - name: Match the dispatch ref to the requested release tag
         if: github.event_name == 'workflow_dispatch' && github.event.inputs.dry-run != 'true'
         env:
