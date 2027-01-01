@@ -74,3 +74,33 @@ until it runs.
 Because the environment accepts only `v*` tags, a `workflow_dispatch` retry
 from `main` can't reach it. A retry that needs PyPI dispatches on the tag, and
 so runs the caller file as it was at that tag.
+
+## Verify the release
+
+Add a third job after `pypi` to check what users will get:
+
+```yaml
+  verify:
+    needs: [publish, pypi]
+    if: >-
+      !cancelled() && needs.pypi.result == 'success'
+    uses: PyDevices/.github/.github/workflows/reusable-verify-release.yml@publishing-vN
+    with:
+      release-ref: v${{ needs.publish.outputs.version }}
+      distribution-names: <distribution> <another-distribution>
+      import-smoke-command: python -c "import <module>"
+```
+
+It waits up to eight minutes for each distribution to appear on PyPI at the
+release version, installs them from PyPI alone in a fresh venv, and runs
+`import-smoke-command` there if you give one. Then it checks that the GitHub
+Release for the tag is published and that every wheel and `.tar.gz` sdist
+attached to it has the same SHA-256 as PyPI's file of the same name.
+
+| Input | Default | Meaning |
+|---|---|---|
+| `release-ref` | required | The release tag, with its leading `v` |
+| `distribution-names` | required | PyPI distribution names, separated by spaces or newlines |
+| `import-smoke-command` | none | A shell command run in the clean venv after the install |
+| `python-version` | `3.12` | Python for the clean install |
+| `expected-assets` | none | Asset names or shell globs the GitHub Release must hold, one per line |
