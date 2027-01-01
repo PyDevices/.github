@@ -190,19 +190,17 @@ permissions:
   statuses: read
   contents: read
   pull-requests: read
-concurrency:
-  group: gate-${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha || (github.event_name == 'status' && github.event.sha) || github.sha }}
-  cancel-in-progress: false
 jobs:
   gate:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.name != 'Gate'
-    uses: PyDevices/.github/.github/workflows/reusable-gate.yml@publishing-v40
+    uses: PyDevices/.github/.github/workflows/reusable-gate.yml@publishing-v41
 ```
 
 The workflow must be named `Gate`, which keeps its own runs from starting it
-again. The `concurrency` block keeps one evaluation per commit at a time; a
-newer event queues behind it and replaces any older queued one, so a few
-cancelled Gate runs in the list are normal. `timeout-minutes` is still
+again. There is no `concurrency` block, so no Gate run is ever cancelled:
+evaluations of one commit may run side by side, and each stamps its verdict
+with the time of the snapshot it came from, so an older one never replaces a
+newer one. `timeout-minutes` is still
 accepted and no longer used. `runs-on` picks the runner, a label or a JSON
 array of labels.
 
