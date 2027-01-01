@@ -82,6 +82,10 @@ def publishing_refs(workflows: Path, rewrite: str | None = None) -> str:
             for node, prefix, tag in ref_nodes(yaml.compose(text, Loader=yaml.SafeLoader)):
                 if not TAG.fullmatch(tag) or (rewrite is None and node.value != prefix + tag):
                     raise ValueError(f"Invalid publishing ref {node.value!r} at line {node.start_mark.line + 1}")
+                if prefix.startswith(SIBLING_PREFIX):
+                    sibling = prefix.removeprefix(SIBLING_PREFIX).removesuffix("@")
+                    if not (workflows / sibling).is_file():
+                        raise ValueError(f"Missing sibling workflow {sibling!r} at line {node.start_mark.line + 1}")
                 tags.add(tag)
                 if rewrite is not None and node.value != prefix + rewrite:
                     start, end = node.start_mark.index, node.end_mark.index

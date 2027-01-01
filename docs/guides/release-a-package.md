@@ -18,6 +18,10 @@ Prepare release (workflow_dispatch, optional version)
 
 Choosing the version is the one step the automation leaves to you.
 
+Run one release that builds macOS wheels at a time. Start the next release
+once the first release's macOS cells finish, so the two releases don't compete
+for the small Mac runner pool.
+
 ## 1. Dispatch "Prepare release"
 
 ```bash

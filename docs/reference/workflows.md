@@ -12,6 +12,7 @@ Inputs, secrets and tags are in [release workflows](release-workflows.md).
 |---|---|
 | `reusable-prepare-release-pr.yml` | Open the release PR: compute a version suggestion, write `VERSION` and `CHANGELOG.md`, open or update the PR |
 | `reusable-tag-on-release-merge.yml` | On a merged `VERSION` change, create the `vX.Y.Z` tag and GitHub Release with the App token |
+| `reusable-notify-firmware-canary.yml` | Send a published module release tag to the firmware canary |
 | `reusable-publish-release-packages.yml` | The whole release chain: resolve the tag, build, attach assets, request library-index publication, tell the caller to publish to PyPI, report health |
 | `reusable-report-pypi-result.yml` | Report a caller-side PyPI upload to Release Health ([why the upload is caller-side](../guides/publish-to-pypi.md)) |
 | `reusable-verify-release.yml` | After the caller's PyPI upload, install the release from PyPI in a clean venv and check the GitHub release's wheels and sdist match PyPI's ([verify the release](../guides/publish-to-pypi.md#verify-the-release)) |

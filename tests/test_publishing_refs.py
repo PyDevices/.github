@@ -12,6 +12,7 @@ import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/publishing_refs.py"
+CANARY = "PyDevices/.github/.github/workflows/reusable-notify-firmware-canary.yml"
 SIBLING = "PyDevices/.github/.github/workflows/reusable-builder.yml"
 
 
@@ -67,6 +68,21 @@ class PublishingRefsTests(unittest.TestCase):
         check = self.run_refs()
         self.assertEqual(check.returncode, 0, check.stderr)
         self.assertIn("every publishing ref is publishing-v39", check.stdout)
+
+    def test_canary_ref_requires_a_workflow_and_rewrites_with_siblings(self):
+        self.write_tools("refs/tags/publishing-v38")
+        with self.caller.open("a") as caller:
+            caller.write(f"  notify:\n    uses: {CANARY}@publishing-v38\n")
+        result = self.run_refs()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Missing sibling workflow 'reusable-notify-firmware-canary.yml'", result.stderr)
+
+        (self.workflows / CANARY.rsplit("/", 1)[1]).write_text("on: workflow_call\n")
+        result = self.run_refs("--rewrite", "publishing-v39")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(f"{CANARY}@publishing-v39", self.caller.read_text())
+        check = self.run_refs()
+        self.assertEqual(check.returncode, 0, check.stderr)
 
     def test_rewrite_qualifies_legacy_default(self):
         self.write_tools("'publishing-v38'")
