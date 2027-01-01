@@ -16,7 +16,7 @@ name: Reusable gate
 # success. A commit with no other checks passes. It ignores its own names, any
 # check or job with "macos" in its name, and skipped or neutral results. A
 # scheduled run re-evaluates open pull requests and the default branch, in case
-# # an event was missed, or a fork's pull request whose read-only token couldn't
+# an event was missed, or a fork's pull request whose read-only token couldn't
 # post. Re-running a finished workflow raises no event, so the gate keeps its
 # last result until that workflow completes again. It never checks out code.
 # The caller decides the triggers (see docs/reference/workflows.md).
@@ -169,7 +169,7 @@ jobs:
 
 
           def latest_gate(sha):
-              out = json.loads(gh(f"repos/{repo}/commits/{sha}/check-runs?filter=latest&per_page=100"))
+              out = json.loads(gh(f"repos/{repo}/commits/{sha}/check-runs?check_name=gate%20%2F%20gate&filter=latest&per_page=100"))
               mine = [r for r in out["check_runs"] if r["name"] == GATE
                       and r["app"]["slug"] == "github-actions"]
               return max(mine, key=lambda r: r["id"]) if mine else None
