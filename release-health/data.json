@@ -110,15 +110,15 @@
   "version": "0.0.27rc2"
  },
  "omnipython-pygraphics": {
-  "assets": "success",
+  "assets": "failure",
   "distribution": "omnipython-pygraphics",
   "mip": "success",
   "prerelease": true,
-  "pypi": "success",
+  "pypi": "pending",
   "repo": "pygraphics",
-  "run_url": "https://github.com/PyDevices/pygraphics/actions/runs/53172270862",
-  "updated": "2027-01-01 17:39 UTC",
-  "version": "0.5.1rc1"
+  "run_url": "https://github.com/PyDevices/pygraphics/actions/runs/53189732506",
+  "updated": "2027-01-01 20:03 UTC",
+  "version": "0.5.1rc2"
  },
  "pydevices": {
   "assets": "success",
