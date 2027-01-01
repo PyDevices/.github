@@ -143,18 +143,30 @@ crosses folders. Prefer a folder glob to a list of files.
 ## The gate
 
 Most workflows are path-filtered, so requiring one of them blocks a pull request
-that never triggers it. `reusable-gate.yml` is one job with no path filter. It
-polls every 30 seconds for the other check runs and commit statuses on the same
-commit, and passes once the set has stayed the same and complete for two polls in
-a row. A failure, cancellation, timeout, `action_required` or `startup_failure`
-fails it. It ignores its own run, skipped and neutral results, and any check
-with `macos` in its name, so a short macOS runner pool never blocks a merge. With
-no other checks, such as a docs-only change where everything is filtered out, it
-passes. `timeout-minutes` (default 120) sets how long it waits.
+that never triggers it. Require `gate / gate` instead: one check on every
+commit that fails if any other check failed and passes once they have all
+finished.
 
-Each poll makes two API queries (about 240 requests per hour per gate before
-pagination or retries), so gates on several open pull requests can use up
-the repository's shared `GITHUB_TOKEN` rate limit.
+`reusable-gate.yml` never waits for another check. Its job, `gate / evaluate`,
+reads the commit's check runs, commit statuses and workflow runs, posts the
+verdict as the `gate / gate` check through the Checks API and ends. Anything
+queued or running leaves `gate / gate` in progress, so a gate never holds a
+runner that the checks it waits for need. The caller runs it again whenever
+another workflow starts or completes or a status changes, and once an hour in
+case an event was missed. Only when nothing is pending does it wait, up to 90
+seconds, for two identical complete snapshots before it posts success, since
+workflows can start late.
+
+A failure, cancellation, timeout, `action_required` or `startup_failure`
+fails it. It ignores its own checks, skipped and neutral results, and any
+check or job with `macos` in its name, so a short macOS runner pool never
+blocks a merge. With no other checks, such as a docs-only change where
+everything is filtered out, it passes. Re-running a failed job that then
+passes turns the gate green. Re-running a finished workflow raises no event,
+so the gate keeps its last verdict until that workflow completes again. A
+pull request from a fork, or from Dependabot, has a read-only token: its
+verdict comes from the next `workflow_run` evaluation, or the hourly one when
+no other workflow runs on it.
 
 A caller is one file, `.github/workflows/gate.yml`:
 
@@ -166,25 +178,39 @@ on:
   push:
     branches: [main]
   merge_group:
+  workflow_run:
+    workflows: ["*"]
+    types: [requested, completed]
+  status:
+  schedule:
+    - cron: "17 * * * *"
 permissions:
   actions: read
-  checks: read
+  checks: write
   statuses: read
   contents: read
+  pull-requests: read
 concurrency:
-  group: gate-${{ github.ref }}
-  cancel-in-progress: true
+  group: gate-${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha || (github.event_name == 'status' && github.event.sha) || github.sha }}
+  cancel-in-progress: false
 jobs:
   gate:
-    uses: PyDevices/.github/.github/workflows/reusable-gate.yml@publishing-v39
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.name != 'Gate'
+    uses: PyDevices/.github/.github/workflows/reusable-gate.yml@publishing-v40
 ```
 
-The `concurrency` block cancels a superseded gate when a new commit arrives; the
-gate also ignores any check named like its own job, so two gates on one commit
-never wait on each other. The gate uses `actions: read` to list the jobs in
-its own run. The gate has been verified on public repositories. The check
-to require is `gate / gate`: the
-caller's job name, then the reusable's.
+The workflow must be named `Gate`, which keeps its own runs from starting it
+again. The `concurrency` block keeps one evaluation per commit at a time; a
+newer event queues behind it and replaces any older queued one, so a few
+cancelled Gate runs in the list are normal. `timeout-minutes` is still
+accepted and no longer used. `runs-on` picks the runner, a label or a JSON
+array of labels.
+
+The events that re-run the gate come from the default branch's copy of
+`gate.yml`. So the pull request that first adds this caller, or moves a
+repository to it from the polling gate, gets no re-evaluation of its own: once
+its other checks finish, re-run its `gate / evaluate` job
+(`gh run rerun <run id>`) and `gate / gate` takes its verdict.
 
 ## Pages
 

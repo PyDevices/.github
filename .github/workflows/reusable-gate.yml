@@ -1,69 +1,91 @@
 name: Reusable gate
 
-# One always-running job for a repository's required check. Most workflows are
-# path-filtered, so a required check that is one of them never runs on a docs
-# change and blocks the merge. Require this job instead: it has no path filter,
-# waits for every other check on the same commit to finish, and passes only if
-# none failed. It ignores checks named like its own job (so two gates never wait
-# on each other), any check with "macos" in its name, and skipped or neutral
-# results. With no other checks at all it passes. The gate uses actions: read
-# to list the jobs in its own run and has been verified on public repositories.
+# One required check for a repository, decided by events and never by waiting.
+# Most workflows are path-filtered, so a required check that is one of them
+# never runs on a docs change and blocks the merge. Require `gate / gate`
+# instead. This workflow's own job is `gate / evaluate`, which can never
+# satisfy that rule by finishing: the evaluation posts `gate / gate` itself,
+# through the Checks API, as in_progress, failure or success.
+#
+# Each run reads the commit's check runs and statuses plus its workflow runs.
+# Anything failed gives failure. Anything queued or running gives in_progress,
+# and the job ends at once, so it never holds a runner while other checks wait
+# for one. The caller re-runs it whenever a workflow completes or a status
+# changes. Only when nothing is pending does it wait, at most 90 seconds, for
+# two identical complete snapshots (workflows can start late) and then posts
+# success. A commit with no other checks passes. It ignores its own names, any
+# check or job with "macos" in its name, and skipped or neutral results. A
+# scheduled run re-evaluates open pull requests and the default branch, in case
+# # an event was missed, or a fork's pull request whose read-only token couldn't
+# post. Re-running a finished workflow raises no event, so the gate keeps its
+# last result until that workflow completes again. It never checks out code.
 # The caller decides the triggers (see docs/reference/workflows.md).
 
 on:
   workflow_call:
     inputs:
       timeout-minutes:
-        description: >-
-          Minutes to wait for the other checks before failing. The job's hard
-          ceiling is 150, so a value above about 145 never reaches the gate's
-          own message.
+        description: Accepted so older callers keep working; it is no longer used.
         default: 120
         type: number
+      runs-on:
+        description: >-
+          Runner label, or a JSON array of labels such as
+          '["self-hosted","gate-lab"]'.
+        default: ubuntu-latest
+        type: string
 
 permissions:
   actions: read
-  checks: read
+  checks: write
   statuses: read
   contents: read
+  pull-requests: read
 
 jobs:
-  gate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 150
+  evaluate:
+    runs-on: ${{ startsWith(inputs.runs-on, '[') && fromJSON(inputs.runs-on) || inputs.runs-on }}
+    timeout-minutes: 10
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
-      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-      SELF_RUN_ID: ${{ github.run_id }}
-      TIMEOUT_MINUTES: ${{ inputs.timeout-minutes }}
+      EVENT: ${{ github.event_name }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      SHA: >-
+        ${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha
+        || (github.event_name == 'status' && github.event.sha) || github.sha }}
     steps:
-      - name: Wait for the other checks
+      - name: Evaluate the other checks
         shell: python
         run: |
           import json, os, subprocess, sys, time
 
-          repo, sha = os.environ["REPO"], os.environ["SHA"]
-          self_run = os.environ.get("SELF_RUN_ID", "")
-          poll = int(os.environ.get("POLL_SECONDS", "30"))
-          deadline = time.time() + float(os.environ["TIMEOUT_MINUTES"]) * 60
+          repo, event = os.environ["REPO"], os.environ["EVENT"]
+          poll = int(os.environ.get("POLL_SECONDS", "20"))
+          cap = int(os.environ.get("SETTLE_SECONDS", "90"))
           BAD = {"failure", "cancelled", "timed_out", "action_required", "startup_failure"}
           IGNORED = {"skipped", "neutral"}
+          OWN = {"gate / gate", "gate / evaluate", "gate", "evaluate"}
+          GATE = "gate / gate"
+          ACTIVE_RUN = {"queued", "in_progress", "waiting", "requested", "pending"}
 
 
-          def api(path):
+          def gh(*args, body=None, soft=False):
               for attempt in range(3):  # a transient failure shouldn't fail a healthy PR
-                  res = subprocess.run(["gh", "api", "--paginate", path],
+                  res = subprocess.run(["gh", "api", *args], input=body,
                                        capture_output=True, text=True)
                   if res.returncode == 0:
-                      break
+                      return res.stdout
                   print(f"gh api failed ({res.stderr.strip()[:200]}); retrying", flush=True)
                   time.sleep(5 * (attempt + 1))
-              else:
-                  sys.exit(f"gh api {path} kept failing")
-              out = res.stdout
+              if soft:
+                  return None
+              sys.exit(f"gh api {' '.join(args)} kept failing")
+
+
+          def pages(path):
               # --paginate prints one JSON document per page
-              dec, pos, docs = json.JSONDecoder(), 0, []
+              out, dec, pos, docs = gh("--paginate", path), json.JSONDecoder(), 0, []
               while pos < len(out):
                   doc, pos = dec.raw_decode(out, pos)
                   docs.append(doc)
@@ -72,62 +94,131 @@ jobs:
               return docs
 
 
-          def own_check_names():
-              """This gate's check-run name, read once. Every gate job's check run
-              carries the same name ("<caller job> / gate"), so ignoring it skips
-              this gate and any concurrent one on the commit. Other jobs in the
-              caller's workflow are still waited for."""
-              if not self_run:
-                  return set()
-              pages = api(f"repos/{repo}/actions/runs/{self_run}/jobs?per_page=100")
-              return {j["name"] for page in pages for j in page["jobs"]
-                      if j["name"] == "gate" or j["name"].endswith(" / gate")}
+          def macos(*names):
+              return any("macos" in n.lower() for n in names)
 
 
-          def snapshot():
-              """Return {key: (name, state)} for every other check, state in
-              pending / ok / bad. Keys are check-run ids, so two checks with
-              the same name stay separate."""
+          def snapshot(sha):
+              """{key: (name, state)} for every other check, state in
+              pending / ok / bad. Keys are ids, so same-named checks stay apart."""
               seen = {}
-              for page in api(f"repos/{repo}/commits/{sha}/check-runs?per_page=100"):
+              for page in pages(f"repos/{repo}/commits/{sha}/check-runs?per_page=100"):
                   for run in page["check_runs"]:
                       name = run["name"]
-                      if name in own or "macos" in name.lower():
+                      if name in OWN or macos(name):
                           continue
                       if run["status"] != "completed":
-                          seen[run["id"]] = (name, "pending")
+                          seen[f"check:{run['id']}"] = (name, "pending")
                       elif run["conclusion"] in BAD:
-                          seen[run["id"]] = (name, "bad")
+                          seen[f"check:{run['id']}"] = (name, "bad")
                       elif run["conclusion"] not in IGNORED:
-                          seen[run["id"]] = (name, "ok")
-              for page in api(f"repos/{repo}/commits/{sha}/status?per_page=100"):
+                          seen[f"check:{run['id']}"] = (name, "ok")
+              for page in pages(f"repos/{repo}/commits/{sha}/status?per_page=100"):
                   for st in page["statuses"]:
                       name = "status: " + st["context"]
-                      if "macos" in name.lower():
+                      if macos(name):
                           continue
                       state = {"success": "ok", "pending": "pending"}.get(st["state"], "bad")
                       seen[name] = (name, state)
+              # A run can be queued before it has a check run, or have a later
+              # job (`needs`) that doesn't exist yet.
+              for page in pages(f"repos/{repo}/actions/runs?head_sha={sha}&per_page=100"):
+                  for run in page["workflow_runs"]:
+                      if run["path"].split("@")[0].endswith("/gate.yml") or run["name"] == "Gate":
+                          continue
+                      if run["status"] not in ACTIVE_RUN:
+                          continue
+                      jobs = [j for p in pages(f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100")
+                              for j in p["jobs"] if j["status"] != "completed"]
+                      if jobs and all(macos(j["name"], *j.get("labels", [])) for j in jobs):
+                          continue
+                      seen[f"run:{run['id']}"] = (f"workflow: {run['name']}", "pending")
               return seen
 
 
-          own = own_check_names()
-          stable, previous = 0, None
-          while True:
-              now = snapshot()
+          def verdict(now):
               bad = sorted(n for n, s in now.values() if s == "bad")
               waiting = sorted(n for n, s in now.values() if s == "pending")
-              print(f"{len(now)} other checks, {len(waiting)} running, {len(bad)} failed", flush=True)
               if bad:
-                  print("Failed: " + ", ".join(bad))
-                  sys.exit(1)
-              # Workflows can start late: settle only after two identical polls
-              # in which everything is complete.
-              stable = stable + 1 if (now == previous and not waiting) else 0
-              previous = now
-              if stable >= 2:
-                  print("All other checks finished and none failed.")
-                  break
-              if time.time() > deadline:
-                  print("Timed out waiting for: " + ", ".join(waiting or ["a stable set of checks"]))
-                  sys.exit(1)
-              time.sleep(poll)
+                  return "failure", "Failed: " + ", ".join(bad)
+              if waiting:
+                  return "in_progress", "Waiting for: " + ", ".join(waiting)
+              return "success", f"{len(now)} other checks finished and none failed."
+
+
+          def evaluate(sha):
+              now = snapshot(sha)
+              state, text = verdict(now)
+              if state == "success":
+                  # Workflows can start late: settle on two identical complete snapshots.
+                  deadline = time.time() + cap
+                  while True:
+                      time.sleep(poll)
+                      again = snapshot(sha)
+                      if again == now:
+                          break
+                      now = again
+                      state, text = verdict(now)
+                      if state != "success":
+                          break
+                      if time.time() >= deadline:
+                          state, text = "in_progress", "Checks were still changing after the settle window."
+                          break
+              print(f"{sha[:8]}: {state}. {text}", flush=True)
+              post(sha, state, text)
+
+
+          def latest_gate(sha):
+              out = json.loads(gh(f"repos/{repo}/commits/{sha}/check-runs?filter=latest&per_page=100"))
+              mine = [r for r in out["check_runs"] if r["name"] == GATE
+                      and r["app"]["slug"] == "github-actions"]
+              return max(mine, key=lambda r: r["id"]) if mine else None
+
+
+          def state_of(run):
+              if run is None:
+                  return None
+              return run["conclusion"] if run["status"] == "completed" else run["status"]
+
+
+          def send(*args, body):
+              # A fork or Dependabot pull request has a read-only token; a later
+              # workflow_run or scheduled evaluation posts for it instead.
+              if gh(*args, body=body, soft=event == "pull_request") is None:
+                  print("Couldn't post with this token; a later evaluation will.", flush=True)
+
+
+          def post(sha, state, text):
+              """A completed check run can be patched to another conclusion, but
+              not back to in_progress (the API ignores that), so a return to
+              in_progress is a new run."""
+              old = latest_gate(sha)
+              if state_of(old) == state:
+                  return
+              out = {"title": state.replace("_", " "), "summary": text[:60000]}
+              if state == "in_progress" or old is None:
+                  body = {"name": GATE, "head_sha": sha, "output": out,
+                          "status": "in_progress" if state == "in_progress" else "completed"}
+                  if state != "in_progress":
+                      body["conclusion"] = state
+                  send("-X", "POST", f"repos/{repo}/check-runs", "--input", "-", body=json.dumps(body))
+              else:
+                  body = {"status": "completed", "conclusion": state, "output": out}
+                  send("-X", "PATCH", f"repos/{repo}/check-runs/{old['id']}", "--input", "-", body=json.dumps(body))
+
+
+          def targets():
+              if event != "schedule":
+                  return [os.environ["SHA"]]
+              # Backstop for a missed event: every open PR head and the default
+              # branch head whose gate is missing or unfinished.
+              shas = []
+              for page in pages(f"repos/{repo}/pulls?state=open&per_page=100"):
+                  shas += [p["head"]["sha"] for p in page]
+              shas.append(json.loads(gh(f"repos/{repo}/commits/{os.environ['DEFAULT_BRANCH']}"))["sha"])
+              return [s for s in dict.fromkeys(shas)
+                      if state_of(latest_gate(s)) in (None, "in_progress")]
+
+
+          for sha in targets():
+              evaluate(sha)
