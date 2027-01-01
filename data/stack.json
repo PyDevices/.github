@@ -127,14 +127,12 @@
   "repos_not_listed": {
     "workspace": "private",
     ".github": "our plumbing, so readers are never sent there",
-    "apps.omnipython.org": "publishes the all-apps page; the apps it runs have their own rows",
-    "games": "Gamekit is listed under OmniPython until its packages move to Games"
+    "apps.omnipython.org": "publishes the all-apps page; the apps it runs have their own rows"
   },
   "retired": {
     "omnipython-core": "a MIP compatibility alias for omnipython",
     "omnipython-mp4mux": "a MIP compatibility alias for omnipython",
-    "omnipython-web": "a MIP compatibility alias for omnipython",
-    "remote-display": "the headless board config published before its rename to http-display"
+    "omnipython-web": "a MIP compatibility alias for omnipython"
   },
   "entries": [
     {"name": "OmniPython firmware", "group": "firmware", "does": "Build MicroPython-compatible and CircuitPython-compatible firmware with native modules for boards, desktops and the browser. Generic ESP32-P4 firmware pairs a chip and radio variant with a board config.", "repo": "omnipython-builds", "path": "README.md", "get": ["clone"], "runs": "Boards, Desktop, Web"},
@@ -178,8 +176,8 @@
 
     {"name": "appdev", "group": "app", "does": "Get a main loop that gathers input, runs timers and refreshes the display.", "repo": "omnipython", "path": "lib/appdev", "guide": "docs/guides/the-app-loop.md", "get": ["mip:appdev", "pip:omnipython", "firmware"], "runs": "Stock MP, CP, Desktop, Web, Android", "simpletest": "examples/appdev_simpletest.py"},
     {"name": "multimer", "group": "app", "does": "Use one `machine.Timer`-shaped timer and one clock on every interpreter.", "repo": "omnipython", "path": "lib/multimer", "guide": "docs/guides/timers.md", "get": ["mip:multimer", "pip:omnipython", "firmware"], "runs": "Stock MP, CP, Desktop, Web, Android", "simpletest": "examples/multimer_simpletest.py"},
-    {"name": "gamekit", "group": "app", "does": "Write `draw()` and `update()` and get a game, in the shape of Pygame Zero: actors, sprites, sound and keyboard, mouse or gamepad input, scaled to the screen it finds.", "repo": "omnipython", "path": "packages/gamekit", "guide": "packages/gamekit/README.md", "get": ["mip:gamekit", "pip:omnipython-desktop"], "runs": "OmniPython MP on a board with a framebuffer screen, Desktop, Web", "simpletest": "examples/gamekit_simpletest.py", "ref": "v0.10.1.dev4"},
-    {"name": "gamekit-compat", "group": "app", "does": "Run a Pygame Zero script on a board with little or no change: it can keep importing `pgzrun`, `pgzero` and a small slice of `pygame`.", "repo": "omnipython", "path": "packages/gamekit-compat", "guide": "packages/gamekit-compat/README.md", "get": ["mip:gamekit-compat"], "runs": "OmniPython MP on a board with a framebuffer screen", "simpletest": "examples/gamekit_compat_simpletest.py", "ref": "v0.10.1.dev4"},
+    {"name": "gamekit", "group": "app", "does": "Write `draw()` and `update()` and get a game, in the shape of Pygame Zero: actors, sprites, sound and keyboard, mouse or gamepad input, scaled to the screen it finds.", "repo": "games", "path": "lib/gamekit", "guide": "omnipython:docs/how-it-works/gamekit-on-boards.md", "get": ["mip:gamelibs", "pip:omnipython-gamelibs", "pip:omnipython-desktop"], "runs": "OmniPython MP on a board with a framebuffer screen, Desktop, Web"},
+    {"name": "gamelibs-compat", "group": "app", "does": "Run a Pygame Zero script on a board with little or no change: it can keep importing `pgzrun`, `pgzero` and a small slice of `pygame`.", "repo": "games", "path": "packages/gamelibs-compat", "guide": "omnipython:docs/how-it-works/gamekit-on-boards.md#pygame-zero-scripts", "get": ["mip:gamelibs-compat"], "runs": "OmniPython MP on a board with a framebuffer screen"},
     {"name": "inputevents", "group": "app", "does": "Handle input as SDL2 and PyGame-style event types.", "repo": "omnipython", "path": "lib/inputevents.py", "guide": "docs/modules.md", "get": ["mip:omnipython", "pip:omnipython", "firmware", "clone"], "runs": "Stock MP, CP, Desktop, Web, Android", "simpletest": "examples/events_simpletest.py"},
     {"name": "keycodes", "group": "app", "does": "Name keys with SDL-style key codes and modifier masks.", "repo": "omnipython", "path": "lib/keycodes.py", "guide": "docs/modules.md", "get": ["mip:omnipython", "pip:omnipython", "firmware", "clone"], "runs": "Stock MP, CP, Desktop, Web, Android", "simpletest": "examples/keys_simpletest.py"},
     {"name": "orientation", "group": "app", "does": "Turn a screen to 0, 90, 180 or 270 degrees from an accelerometer's tilt, steady against a shaky hand.", "repo": "omnipython", "path": "lib/orientation.py", "guide": "docs/modules.md", "get": ["mip:omnipython", "pip:omnipython", "firmware", "clone"], "runs": "Stock MP, CP, Desktop, Web", "simpletest": "examples/orientation_simpletest.py"},
@@ -324,6 +322,8 @@
 
     {"name": "All-apps page", "group": "apps", "does": "Open Home and every app in a browser tab with nothing to install, on MicroPython, or on CPython with Pyodide at /pyodide/.", "repo": "omnipython-builds", "path": "docs/guides/build-the-all-apps-page.md", "web": "https://apps.omnipython.org/", "get": ["open"], "runs": "Web"},
     {"name": "Gallery", "group": "apps", "does": "Try a piano, a spectrum analyzer, games, dashboards, a TV remote and more, on any host.", "repo": "gallery", "path": "README.md", "web": "https://gallery.omnipython.org/", "get": ["open"], "runs": "OmniPython MP, CP, Desktop, Web, Android"},
+    {"name": "Games", "group": "apps", "does": "Install the launcher and games for Gamekit.", "repo": "games", "path": "games", "guide": "omnipython:docs/how-it-works/gamekit-on-boards.md#games", "get": ["mip:games", "mip:game-launcher", "pip:omnipython-games"], "runs": "OmniPython MP on a board with a framebuffer screen, Desktop"},
+    {"name": "Slingshot Moon", "group": "apps", "does": "Steer a comet around the moon with one button.", "repo": "games", "path": "games/slingshot_moon", "guide": "omnipython:docs/how-it-works/gamekit-on-boards.md#games", "get": ["mip:game-slingshot-moon", "pip:omnipython-games"], "runs": "OmniPython MP on a board with a framebuffer screen, Desktop"},
     {"name": "apps-init", "group": "apps", "does": "Put the apps folder's `__init__.py` on a board; every app installs it, so you rarely ask for it yourself.", "repo": "apps", "path": "apps/__init__.py", "get": ["mip:apps-init"], "runs": "Stock MP, CP"},
     {"name": "omnipython-apps", "group": "apps", "does": "Install every app at once, on a board or a desktop, from a release or the main branch.", "repo": "apps", "path": "apps", "guide": "apps:docs/get-started/install.md", "get": ["mip:apps", "pip:omnipython-apps", "bundlemip", "clone"], "runs": "OmniPython MP, Desktop"},
     {"name": "apps-small", "group": "apps", "does": "Install the apps for a board with less than 16 MB of flash: every app under 100 KB, and Chess and Spotify.", "repo": "apps", "path": "apps/apps-small.json", "guide": "apps:docs/guides/install-an-app.md", "get": ["mip:apps-small", "githubomip"], "runs": "OmniPython MP"},
