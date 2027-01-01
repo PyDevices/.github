@@ -118,6 +118,18 @@ jobs:
       - name: Every sibling ref and tools-ref default names one tag
         run: python3 scripts/publishing_refs.py
 
+  style-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Check the style rules
+        run: python3 scripts/style_check.py
+
   ruff:
     runs-on: ubuntu-latest
     steps:
