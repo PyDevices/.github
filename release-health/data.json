@@ -114,11 +114,11 @@
   "distribution": "omnipython-pygraphics",
   "mip": "success",
   "prerelease": false,
-  "pypi": "success",
+  "pypi": "pending",
   "repo": "pygraphics",
-  "run_url": "https://github.com/PyDevices/pygraphics/actions/runs/52212448777",
-  "updated": "2026-12-28 02:57 UTC",
-  "version": "0.4.0"
+  "run_url": "https://github.com/PyDevices/pygraphics/actions/runs/53111636885",
+  "updated": "2027-01-01 08:55 UTC",
+  "version": "0.5.0"
  },
  "pydevices": {
   "assets": "success",
