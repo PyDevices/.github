@@ -1,0 +1,62 @@
+# Call this after the caller's PyPI upload job succeeds.
+name: Reusable verify release
+
+on:
+  workflow_call:
+    inputs:
+      release-ref:
+        description: Exact release tag, including the leading v
+        required: true
+        type: string
+      distribution-names:
+        description: PyPI distribution names separated by whitespace
+        required: true
+        type: string
+      import-smoke-command:
+        description: Shell command to run in the clean environment after installing the distributions
+        default: ""
+        type: string
+      python-version:
+        description: Python version for the clean install and smoke test
+        default: "3.12"
+        type: string
+      expected-assets:
+        description: Expected GitHub asset names or shell globs, one per line
+        default: ""
+        type: string
+      publishing-tools-ref:
+        default: refs/tags/publishing-v41
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out shared publishing tools
+        uses: actions/checkout@v7
+        with:
+          repository: PyDevices/.github
+          ref: ${{ inputs.publishing-tools-ref }}
+          path: .omnipython-publishing-tools
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ inputs.python-version }}
+
+      - name: Verify the PyPI install and GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_REF: ${{ inputs.release-ref }}
+          DISTRIBUTION_NAMES: ${{ inputs.distribution-names }}
+          IMPORT_SMOKE_COMMAND: ${{ inputs.import-smoke-command }}
+          EXPECTED_ASSETS: ${{ inputs.expected-assets }}
+        run: |
+          python3 -u .omnipython-publishing-tools/scripts/verify_release.py \
+            --repository "$GITHUB_REPOSITORY" --release-ref "$RELEASE_REF" \
+            --distribution-names "$DISTRIBUTION_NAMES" \
+            --import-smoke-command "$IMPORT_SMOKE_COMMAND" --expected-assets "$EXPECTED_ASSETS"
