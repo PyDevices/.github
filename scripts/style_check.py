@@ -7,7 +7,9 @@
 Four rules, each one a thing a machine can judge:
 
 1. Every Python file starts with the three SPDX lines (any holder).
-2. No Sphinx roles or fields in a docstring (``:class:`X```, ``:param x:``).
+2. No Sphinx roles or fields in a docstring. Roles put a name between
+   colons before a backticked target. Fields enclose a directive such as
+   ``param x`` in colons.
 3. No README or ``docs/`` page links to the ``.github`` repository.
 4. The README has no badge row and no status banner.
 
