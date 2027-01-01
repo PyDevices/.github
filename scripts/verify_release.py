@@ -19,7 +19,7 @@ from urllib.parse import quote
 NAME = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?")
 VERSION = r"[0-9]+\.[0-9]+\.[0-9]+(?:(?:a|b|rc)[0-9]+|\.dev[0-9]+)?"
 RELEASE_REF = re.compile(rf"v({VERSION})")
-SDIST = re.compile(rf"[A-Za-z0-9_.-]+-{VERSION}\.(?:tar\.gz|zip)")
+SDIST = re.compile(rf"[A-Za-z0-9_.-]+-{VERSION}\.tar\.gz")
 SHA256 = re.compile(r"[0-9a-f]{64}")
 PYPI_WAIT_SECONDS = 480
 REQUEST_TIMEOUT = 15
