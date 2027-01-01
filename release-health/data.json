@@ -13,13 +13,13 @@
  "omnipython": {
   "assets": "success",
   "distribution": "omnipython",
-  "mip": "success",
-  "prerelease": true,
-  "pypi": "success",
+  "mip": "skipped",
+  "prerelease": false,
+  "pypi": "pending",
   "repo": "omnipython",
-  "run_url": "https://github.com/PyDevices/omnipython/actions/runs/52735054392",
-  "updated": "2026-12-30 10:57 UTC",
-  "version": "0.10.1.dev4"
+  "run_url": "https://github.com/PyDevices/omnipython/actions/runs/53105610905",
+  "updated": "2027-01-01 08:33 UTC",
+  "version": "0.11.0"
  },
  "omnipython-airwindows": {
   "assets": "success",
