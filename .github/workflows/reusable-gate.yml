@@ -65,7 +65,8 @@ jobs:
           cap = int(os.environ.get("SETTLE_SECONDS", "90"))
           BAD = {"failure", "cancelled", "timed_out", "action_required", "startup_failure"}
           IGNORED = {"skipped", "neutral"}
-          OWN = {"gate / gate", "gate / evaluate", "gate", "evaluate"}
+          # Only this workflow's own two names: a job elsewhere called `gate` still counts.
+          OWN = {"gate / gate", "gate / evaluate"}
           GATE = "gate / gate"
           ACTIVE_RUN = {"queued", "in_progress", "waiting", "requested", "pending"}
 
