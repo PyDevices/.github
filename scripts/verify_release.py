@@ -22,6 +22,7 @@ RELEASE_REF = re.compile(rf"v({VERSION})")
 SDIST = re.compile(rf"[A-Za-z0-9_.-]+-{VERSION}\.tar\.gz")
 SHA256 = re.compile(r"[0-9a-f]{64}")
 PYPI_WAIT_SECONDS = 480
+PIP_INSTALL_WAIT_SECONDS = 300
 REQUEST_TIMEOUT = 15
 
 
@@ -113,10 +114,27 @@ def verify_install(names, version, smoke_command):
         env["VIRTUAL_ENV"] = str(venv)
         pip = [python, "-I", "-m", "pip", "--disable-pip-version-check", "--no-input"]
         print(f"Installing from PyPI: {', '.join(requirements)}")
-        subprocess.run(
-            [*pip, "install", "--no-cache-dir", "--index-url", "https://pypi.org/simple", *requirements],
-            check=True, timeout=180, cwd=scratch, env=env,
-        )
+        install = [*pip, "install", "--no-cache-dir", "--index-url", "https://pypi.org/simple", *requirements]
+        # PyPI's simple index can lag behind the JSON API.
+        deadline = time.monotonic() + PIP_INSTALL_WAIT_SECONDS
+        delay = 5
+        attempt = 1
+        while True:
+            print(f"PyPI install attempt {attempt}")
+            try:
+                subprocess.run(
+                    install, check=True, timeout=min(180, deadline - time.monotonic()),
+                    cwd=scratch, env=env,
+                )
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+                if deadline - time.monotonic() <= delay:
+                    raise
+                print(f"PyPI install failed ({error}). Retrying in {delay}s.")
+                time.sleep(delay)
+                delay = min(delay * 2, 60)
+                attempt += 1
+            else:
+                break
         version_command = (
             "from importlib.metadata import version; import sys; "
             "print(*(version(name) for name in sys.argv[1:]), sep='\\n')"

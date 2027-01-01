@@ -34,7 +34,7 @@ permissions:
 jobs:
   verify-release:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 18
     steps:
       - name: Check out shared publishing tools
         uses: actions/checkout@v7
