@@ -53,3 +53,27 @@ class VerifyReleaseTests(unittest.TestCase):
                 self.assertRaisesRegex(verify_release.VerificationError, message),
             ):
                 verify_release.verify_github("owner/repo", "v1.2.3", patterns, digests)
+
+    def test_github_reads_pypi_again_while_a_wheel_is_absent(self):
+        release = {"draft": False, "tag_name": "v1.2.3", "id": 123}
+        wheel = {"name": WHEEL, "state": "uploaded", "digest": f"sha256:{DIGEST}"}
+        answers = iter([{}, {WHEEL: DIGEST}])
+        with (
+            patch.object(verify_release, "read_json", side_effect=[release, [wheel]]),
+            patch.object(verify_release.time, "sleep") as sleep,
+        ):
+            verify_release.verify_github("owner/repo", "v1.2.3", [], {},
+                                         refresh=lambda: next(answers))
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [5, 10])
+
+    def test_github_calls_a_wheel_missing_when_pypi_never_lists_it(self):
+        release = {"draft": False, "tag_name": "v1.2.3", "id": 123}
+        wheel = {"name": WHEEL, "state": "uploaded", "digest": f"sha256:{DIGEST}"}
+        clock = iter(range(0, 10_000, 100))
+        with (
+            patch.object(verify_release, "read_json", side_effect=[release, [wheel]]),
+            patch.object(verify_release.time, "sleep"),
+            patch.object(verify_release.time, "monotonic", side_effect=lambda: next(clock)),
+            self.assertRaisesRegex(verify_release.VerificationError, r"is missing on PyPI"),
+        ):
+            verify_release.verify_github("owner/repo", "v1.2.3", [], {}, refresh=dict)
