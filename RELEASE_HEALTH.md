@@ -8,7 +8,7 @@ Latest publish run per distribution, reported by the publishing workflow's repor
 | [omnipython](https://github.com/PyDevices/omnipython/actions/runs/53301278729) | 0.11.1.dev7 (pre) | OK | OK | OK | 2027-01-02 13:06 UTC |
 | [omnipython-airwindows](https://github.com/PyDevices/airwindows/actions/runs/52232377504) | 0.1.2 | OK | -- | OK | 2026-12-28 06:34 UTC |
 | [omnipython-applibs](https://github.com/PyDevices/apps/actions/runs/53277597329) | 0.3.3.dev3 (pre) | OK | OK | OK | 2027-01-02 09:31 UTC |
-| [omnipython-audiodsp](https://github.com/PyDevices/audiodsp/actions/runs/53285570171) | 0.7.1.dev7 (pre) | OK | -- | OK | 2027-01-02 11:35 UTC |
+| [omnipython-audiodsp](https://github.com/PyDevices/audiodsp/actions/runs/53307605031) | 0.7.1.dev8 (pre) | OK | -- | pending | 2027-01-02 14:17 UTC |
 | [omnipython-audioeffects](https://github.com/PyDevices/audioeffects/actions/runs/52218725843) | 0.6.0 | OK | OK | OK | 2026-12-28 04:05 UTC |
 | [omnipython-audioinstruments](https://github.com/PyDevices/audioinstruments/actions/runs/52244016142) | 0.6.0 | OK | OK | OK | 2026-12-28 07:13 UTC |
 | [omnipython-lvgl](https://github.com/PyDevices/omnipython-lvgl/actions/runs/53181585886) | 9.6.5.dev1 (pre) | OK | -- | OK | 2027-01-02 09:08 UTC |
