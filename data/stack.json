@@ -127,7 +127,7 @@
   "repos_not_listed": {
     "workspace": "private",
     ".github": "our plumbing, so readers are never sent there",
-    "apps.omnipython.org": "publishes the all-apps page; the apps it runs have their own rows"
+    "apps.omnipython.org": "publishes the all-apps page; the apps it runs have their own rows", "lvlite": "in development with nothing to import yet; it gets a row with its first release"
   },
   "retired": {
     "omnipython-core": "a MIP compatibility alias for omnipython",
