@@ -151,7 +151,7 @@ jobs:
   build-pure-python:
     if: inputs.build-kind == 'pure-python'
     needs: prepare-release
-    uses: PyDevices/.github/.github/workflows/reusable-build-pure-python-distribution.yml@publishing-v43
+    uses: PyDevices/.github/.github/workflows/reusable-build-pure-python-distribution.yml@publishing-v44
     with:
       distribution-name: ${{ inputs.distribution-name }}
       import-name: ${{ inputs.import-name }}
@@ -163,7 +163,7 @@ jobs:
   build-native-and-wasm:
     if: inputs.build-kind == 'native-and-wasm'
     needs: prepare-release
-    uses: PyDevices/.github/.github/workflows/reusable-build-native-and-wasm-wheels.yml@publishing-v43
+    uses: PyDevices/.github/.github/workflows/reusable-build-native-and-wasm-wheels.yml@publishing-v44
     with:
       distribution-name: ${{ inputs.distribution-name }}
       wheel-filename-prefix: ${{ inputs.wheel-filename-prefix }}
@@ -176,7 +176,7 @@ jobs:
   build-omnipython-multi:
     if: inputs.build-kind == 'omnipython-multi'
     needs: prepare-release
-    uses: PyDevices/.github/.github/workflows/reusable-build-omnipython-distributions.yml@publishing-v43
+    uses: PyDevices/.github/.github/workflows/reusable-build-omnipython-distributions.yml@publishing-v44
     with:
       release-ref: ${{ needs.prepare-release.outputs.checkout-ref }}
       version: ${{ needs.prepare-release.outputs.version }}
@@ -247,7 +247,7 @@ jobs:
       && needs.attach-release-assets.result == 'success'
       && (needs.request-mip-publication.result == 'success'
           || needs.request-mip-publication.result == 'skipped') }}
-    uses: PyDevices/.github/.github/workflows/reusable-notify-firmware-canary.yml@publishing-v43
+    uses: PyDevices/.github/.github/workflows/reusable-notify-firmware-canary.yml@publishing-v44
     with:
       tag: ${{ needs.prepare-release.outputs.release-ref }}
     secrets: inherit
@@ -307,7 +307,7 @@ jobs:
       - build-pure-python
       - build-native-and-wasm
       - build-omnipython-multi
-    uses: PyDevices/.github/.github/workflows/reusable-request-mip-publication.yml@publishing-v43
+    uses: PyDevices/.github/.github/workflows/reusable-request-mip-publication.yml@publishing-v44
     with:
       release-ref: ${{ needs.prepare-release.outputs.release-ref }}
       version: ${{ needs.prepare-release.outputs.version }}
