@@ -23,6 +23,7 @@ SDIST = re.compile(rf"[A-Za-z0-9_.-]+-{VERSION}\.tar\.gz")
 SHA256 = re.compile(r"[0-9a-f]{64}")
 PYPI_WAIT_SECONDS = 480
 PIP_INSTALL_WAIT_SECONDS = 300
+PYPI_FILES_WAIT_SECONDS = 300
 REQUEST_TIMEOUT = 15
 
 
@@ -154,8 +155,13 @@ def verify_install(names, version, smoke_command):
             print("Import smoke command passed")
 
 
-def verify_github(repo, tag, patterns, digests):
-    """Check the published release and compare every attached distribution with PyPI."""
+def verify_github(repo, tag, patterns, digests, refresh=None):
+    """Check the published release and compare every attached distribution with PyPI.
+
+    ``refresh`` re-reads PyPI's digests. While a GitHub distribution is absent
+    from them, it is called again for up to PYPI_FILES_WAIT_SECONDS, since
+    PyPI's JSON can list a release before every file of it.
+    """
     api = os.environ.get("GITHUB_API_URL", "https://api.github.com")
     token = os.environ.get("GH_TOKEN")
     releases = f"{api}/repos/{quote(repo, safe='/')}/releases"
@@ -182,6 +188,19 @@ def verify_github(repo, tag, patterns, digests):
                    for name, asset in assets.items()):
             raise VerificationError(f"{label}: missing uploaded asset matching {pattern!r}")
         print(f"GitHub asset matches {pattern!r}")
+
+    def absent():
+        return [name for name in assets if name not in digests
+                and (name.endswith(".whl") or SDIST.fullmatch(name))]
+
+    if refresh is not None and absent():
+        deadline = time.monotonic() + PYPI_FILES_WAIT_SECONDS
+        delay = 5
+        while absent() and deadline - time.monotonic() > delay:
+            print(f"Not yet on PyPI: {', '.join(absent())}. Reading PyPI again in {delay}s.")
+            time.sleep(delay)
+            digests = refresh()
+            delay = min(delay * 2, 60)
 
     for name, asset in assets.items():
         if name not in digests and not (name.endswith(".whl") or SDIST.fullmatch(name)):
@@ -222,7 +241,8 @@ def main():
     try:
         digests = wait_for_pypi(names, version)
         verify_install(names, version, args.import_smoke_command)
-        verify_github(args.repository, args.release_ref, patterns, digests)
+        verify_github(args.repository, args.release_ref, patterns, digests,
+                      refresh=lambda: wait_for_pypi(names, version))
     except (VerificationError, subprocess.SubprocessError, OSError, KeyError, TypeError, ValueError) as error:
         raise SystemExit(f"Release verification failed: {error}") from None
 
