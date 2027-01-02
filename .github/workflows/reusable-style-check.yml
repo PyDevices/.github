@@ -11,7 +11,7 @@ on:
   workflow_call:
     inputs:
       publishing-tools-ref:
-        default: refs/tags/publishing-v42
+        default: refs/tags/publishing-v43
         type: string
 
 permissions:
